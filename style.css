@@ -130,13 +130,13 @@ nav{padding:7vh 5vw;display:grid;align-content:center;height:100%;counter-reset:
 @media(prefers-reduced-motion:reduce){#kern:active{opacity:.8}}
 
 
-.tape{position:relative;background:linear-gradient(var(--ink) 49%,var(--lilac) 49%);overflow:hidden;height:max(12.125vw,88px);margin:-1px 0}
+.tape{position:relative;background:linear-gradient(var(--ink) 48%,var(--lilac) 48%);overflow:hidden;height:max(12.125vw,88px);margin:-1px 0}
 .tape svg{height:100%;width:max(100%,726px);display:block;margin:auto;position:relative;left:50%;transform:translateX(-50%)}
 .tape text{font-size:55px;letter-spacing:-2px;font-weight:500;fill:var(--ink);word-spacing:13px}
 #menu nav a:hover{color:#0c1c42}
 #menu nav a:after{content:'↗';opacity:0;transform:translateX(-50%);transition:.4s var(--ease);font-size:.6em}
 #menu nav a:hover:after,#menu nav a:focus-visible:after{opacity:1;transform:translateX(0)}
-@media(max-width:700px){#menu nav a{font-size:min(11.5vw,11svh)}#menu nav a:after{display:none}#tab.away:not(:focus-visible){transform:translateY(-42px)}#tab.away:not(:focus-visible) span{opacity:0}#tab.away:not(:focus-visible) svg{transform:translateY(3px)}.annotation{right:6%}#tab.away:hover{opacity:1}}
+@media(max-width:700px){#menu nav a{font-size:min(11.5vw,11svh)}#menu nav a:after{display:none}#tab.away:not(:focus-visible){transform:translateY(-23px)}#tab.away:not(:focus-visible) span{opacity:0}#tab.away:not(:focus-visible) svg{transform:translateY(1px)}.annotation{right:6%}#tab.away:hover{opacity:1}}
 @media(min-width:701px) and (max-aspect-ratio:1/1){.annotation{top:77%;right:4%}.annotation svg{transform:translate(-12%,-230%) rotate(50deg)}}
 @media(min-width:701px) and (max-width:960px) and (orientation:landscape){.annotation{right:4%}}
 @media(max-width:700px) and (orientation:landscape){.annotation{right:3%;font-size:3.3vw}.intro{font-size:3.2vw}}
