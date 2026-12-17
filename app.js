@@ -14,7 +14,8 @@ const projects=[
  {id:'mwc',name:'Mobile World Congress',kind:'Kinetic type',role:'Student concept · After Effects',url:'219263647/Mobile-World-Congress-%28MWC%29',headline:'Type in motion.',intro:'A 30-second vertical typography piece about technology and connection. I used the tall proportions of a phone screen to make words stack, spin and slide into place.',video:'mwc',sections:[['Setting the pace','The soft gradients hold still long enough for each change in the lettering to register.',['@mwc-a','@mwc-b']]]}
 ]
 const media=key=>key.startsWith('@')?'./assets/'+key.slice(1)+'.webp':'./media/'+key+'.webp'
-const cover=p=>media(p.id)
+const covers={mwc:'@mwc-b',type:'@typeplay-a',ps:'art1f431',mulut:'arta40b5',surreal:'art9dfb8'}
+const cover=p=>media(covers[p.id]||p.id)
 const image=(key,desc)=>'<img loading="lazy" src="'+media(key)+'" alt="'+desc+'">'
 const path=p=>'#work/'+p.id
 const num=i=>String(i+1).padStart(2,'0')
@@ -38,7 +39,7 @@ tab.onpointerdown=e=>{pull=e.clientY;tab.setPointerCapture(e.pointerId)}
 tab.onpointermove=e=>{if(pull!=null)tab.style.transform='translateY('+Math.max(0,Math.min(82,e.clientY-pull))+'px)'}
 tab.onlostpointercapture=()=>{tab.style.transform='';pull=null}
 tab.onpointerup=e=>{if(pull!=null&&e.clientY-pull>20)openMenu()}
-menu.onclick=e=>{if(e.target.closest('a,button')||e.target===menu)menu.close()}
+menu.onclick=e=>{if(e.target.closest('a,button'))menu.close()}
 menu.onclose=()=>tab.setAttribute('aria-expanded','false')
 $('#home').onpointermove=e=>{
  if(motion.matches||drag||e.pointerType!=='mouse')return
@@ -63,7 +64,7 @@ projects.forEach((p,i)=>{
  deck.append(slide)
  const dot=document.createElement('button')
  dot.setAttribute('aria-label','Show '+p.name);dot.onclick=()=>select(i);dots.append(dot)
- index.insertAdjacentHTML('beforeend','<a href="'+path(p)+'">'+image(p.id,'')+'<small>'+num(i)+' / '+p.kind+'</small><span>'+p.name+' ↗</span></a>')
+ index.insertAdjacentHTML('beforeend','<a href="'+path(p)+'">'+image(covers[p.id]||p.id,'')+'<small>'+num(i)+' / '+p.kind+'</small><span>'+p.name+' ↗</span></a>')
 })
 function select(i){
  current=wrap(i)
@@ -95,18 +96,21 @@ $('#mode').onclick=()=>{
  $('#mode').innerHTML=gallery.hidden?'<span class="gridicon">◫</span> View gallery':'<span class="gridicon">⊞</span> View index'
 }
 function show(p){
+ project.dataset.id=p.id
  const i=projects.indexOf(p),next=projects[wrap(i+1)]
  document.title=p.name+' — Jonah Mong'
  detail.innerHTML='<div class="meta">'+num(i)+' / '+num(count-1)+' &nbsp; · &nbsp; '+p.kind+'</div><h2>'+p.name+'</h2><div class="lead">'+image(p.id==='kke'?'case1b8':p.id,p.name+' cover')+'<div><small>'+p.role+'</small><h3 style="margin-top:.45em">'+p.headline+'</h3><p>'+p.intro+'</p>'+
  (p.id==='kke'?'<a class="link" href="https://kkecleaningservice.com/" target="_blank" rel="noopener">Visit website ↗</a>':'')+
  '<a class="link external" href="https://www.behance.net/gallery/'+p.url+'" target="_blank" rel="noopener">Behance ↗</a></div></div>'+
  (p.video?'<video playsinline controls preload="metadata" aria-label="'+p.name+'" poster="'+cover(p)+'" src="./assets/'+p.video+'.mp4"></video>':'')+
- p.sections.map(([name,copy,keys])=>'<div class="note"><h3>'+name+'</h3><p>'+copy+'</p></div><div class="frames">'+keys.map((key,j)=>image(key,p.name+' · '+name+' — '+(j+1))).join('')+'</div>').join('')+
+ p.sections.map(([name,copy,keys])=>'<div class="note"><h3>'+name+'</h3><p>'+copy+'</p></div><div class="frames">'+keys.map((key,j)=>'<button class="enlarge" aria-label="Enlarge '+name+' image '+(j+1)+'">'+image(key,p.name+' · '+name+' — '+(j+1))+'</button>').join('')+'</div>').join('')+
  '<a class="nextcase" href="'+path(next)+'"><small>Next project / '+num(wrap(i+1))+'</small>'+next.name+' ↗</a>'
+ if(p.id==='kke')attachComparison()
  if(!project.open)project.showModal()
  project.scrollTop=0;$('#project .close').focus({preventScroll:true})
 }
 function route(){
+ if(viewer.open)viewer.close()
  const p=projects.find(p=>path(p)===location.hash)
  if(menu.open)menu.close()
  if(p){show(p);return}
@@ -124,10 +128,16 @@ document.addEventListener('click',e=>{
  if(project.open)history.replaceState(history.state,'',a.hash)
  else history.pushState({case:true},'',a.hash)
  route()
+ if(a.classList.contains('watch')){
+  const player=$('#detail video')
+  project.scrollTop=player.offsetTop-(project.clientHeight-player.offsetHeight)/2
+  player.focus({preventScroll:true})
+  player.play().catch(()=>{})
+ }
 })
 project.oncancel=e=>{e.preventDefault();closeCase()}
 $('#project .close').onclick=closeCase
-addEventListener('hashchange',route);route()
+addEventListener('hashchange',route)
 $('#copy').onclick=async e=>{
  const el=e.currentTarget,email=$('.email a')
  try{await navigator.clipboard.writeText(email.textContent);el.textContent='Copied!'}
@@ -140,3 +150,57 @@ $('#device').onclick=e=>{
  e.currentTarget.textContent=phone?'Try desktop view':'Try mobile view'
  e.currentTarget.setAttribute('aria-pressed',phone)
 }
+
+// Keep the original comparison available at the booth without submitting a real enquiry.
+function attachComparison(){
+ $('.lead').insertAdjacentHTML('afterend',
+ '<section class="demo"><small>01 / Try the interaction</small><h3>Slide to compare.</h3><div class="wipe">'+
+ image('after','Illustration of a clean reception area')+image('before','Illustration of the same room after renovation')+
+ '<span>Before</span><span>After</span><b aria-hidden="true">↔</b><input type="range" value="50" min="0" max="100" aria-label="Compare the before and after illustrations"></div>'+
+ '<div class="caption">Post-renovation cleaning visualisation · Drag the divider or use the arrow keys.</div></section>')
+ const slider=$('.wipe input')
+ slider.oninput=()=>slider.parentElement.style.setProperty('--pos',slider.value+'%')
+ detail.querySelector('.nextcase').insertAdjacentHTML('beforebegin','<div class="bot"><img src="'+media('kbot')+'" alt="K-Bot"><p>Meet K-Bot. On the live site, this little face marks the WhatsApp shortcut for visitors who prefer to chat.</p></div>')
+}
+const viewer=$('#viewer')
+let frame=0,frames=[]
+function viewFrame(i){
+ frame=(i+frames.length)%frames.length
+ const source=frames[frame]
+ const img=new Image()
+ img.alt=source.alt;img.src=source.src
+ $('#large').replaceChildren(img)
+ $('#large').scrollTop=0
+ $('#paging small').textContent=num(frame)+' / '+String(frames.length).padStart(2,'0')
+}
+detail.onclick=e=>{
+ const target=e.target.closest('.enlarge')
+ if(!target)return
+ frames=[...detail.querySelectorAll('.enlarge img')]
+ viewer.showModal();viewFrame(frames.indexOf(target.firstElementChild))
+}
+$('#viewer .close').onclick=()=>viewer.close()
+$('#paging button:first-child').onclick=()=>viewFrame(frame-1)
+$('#paging button:last-child').onclick=()=>viewFrame(frame+1)
+$('#large').onclick=e=>{
+ if(e.target.tagName==='IMG')e.target.classList.toggle('zoom')
+ else viewer.close()
+}
+viewer.onkeydown=e=>{
+ if(['ArrowLeft','ArrowRight'].includes(e.key)){
+  e.preventDefault();viewFrame(frame+(e.key==='ArrowLeft'?-1:1))
+ }
+}
+viewer.onclose=()=>{frames=[];$('#large').replaceChildren()}
+route()
+
+// Let the gallery settle into its curved arrangement as it enters the screen.
+if(!motion.matches && 'IntersectionObserver' in window){
+ const reveal=new IntersectionObserver(entries=>{
+  for(const entry of entries)if(entry.isIntersecting){
+   entry.target.classList.add('arrive');reveal.unobserve(entry.target)
+  }
+ },{threshold:.06})
+ for(const el of document.querySelectorAll('.workhead,.highlight > div,.maintenance > div,#about > div,footer h2'))reveal.observe(el)
+}
+
