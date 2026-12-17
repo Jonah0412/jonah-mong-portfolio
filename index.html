@@ -1,17 +1,63 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#010736" />
-    <meta name="description" content="Jonah Mong’s portfolio of web design, interactive projects and photography and print design." />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Audiowide&amp;display=swap" rel="stylesheet">
-    <title>Jonah Mong — Design &amp; Web</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#010736">
+<title>Jonah Mong — Web &amp; Interaction Design</title>
+<meta name="description" content="Jonah Mong, a web and interaction designer based in Kajang, Malaysia. Explore KKE Cleaning Services, motion graphics, illustration and photography.">
+<meta property="og:image" content="https://jonah0412.github.io/jonah-mong-portfolio/media/kke.webp">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23010736'/%3E%3Cpath fill='%23fcf1d0' d='M2 2h14v14H2zm14 14h14v14H16z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./app.js"></script>
+</head>
+<body>
+<a class="skip" href="#work">Skip to work</a>
+<button id="tab" aria-controls="menu" aria-expanded="false"><span>Menu</span><svg viewBox="0 0 30 24" width="24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 0v21M5 11l10 10 10-10"/></svg></button>
+<dialog id="menu" aria-label="Navigation">
+<button class="close" aria-label="Close menu">×</button>
+<nav><a href="#home">Home</a><a href="#work">Work</a><a href="#work/kke">Client website</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
+<img src="./media/peek.webp" alt="">
+</dialog>
+<main>
+<section id="home">
+<header><a class="brand" href="#home" aria-label="Jonah Mong home"><i></i> JM</a><span class="edition">Portfolio &nbsp;©2026</span><span class="time">Kajang, MY &nbsp; <time></time></span><a href="#work" class="topwork">Work (09)</a><a href="#about" class="topabout">About</a><a href="#contact" class="topcontact">Contact ↗</a></header>
+<h1 aria-label="Jonah Mong"><span>J<i>O</i>NAH</span> <span>M<i>O</i>NG</span></h1>
+<div class="intro"><div class="spark" aria-hidden="true">✳</div><p>Web &amp; interaction<br>designer based in<br>Malaysia.</p></div>
+<div class="character"><button id="kern" aria-label="Bounce Kern, my checkerboard mascot"><img fetchpriority="high" src="./media/kern.webp" draggable="false" alt="Kern, a 3D checkerboard character with lavender shoes"></button></div>
+<div class="annotation"><em>Hey, I’m Kern!</em><svg viewBox="0 0 162 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M150 6C139 35 79 61 78 33S124 33 83 49Q52 63 7 30M7 30l6 23M7 30l25-1"/></svg></div>
+<div class="baseline"><a href="#work" class="explore"><b>↓</b> Explore work</a><a class="watch" href="#work/reel"><b>▶</b> Play showreel</a></div>
+</section>
+<section id="work" aria-labelledby="workTitle">
+<div class="workhead"><h2 id="workTitle">Selected <i>work</i><sup>(09)</sup></h2><button id="mode"><span class="gridicon">⊞</span> <span>View index</span></button></div>
+<div id="gallery" role="region" aria-label="Selected projects" aria-roledescription="carousel">
+<div id="deck"></div>
+<div class="controls"><button id="prev" aria-label="Previous project">←</button><div aria-live="polite" aria-atomic="true"><div id="category"></div><h3><a id="selected"></a></h3></div><button id="next" aria-label="Next project">→</button></div>
+<div id="dots"></div>
+</div>
+<div id="index" hidden></div>
+</section>
+<article class="highlight"><div><small>01 / Client website</small><h2>From word of<br>mouth to <i>web.</i></h2><p>For 19 years, KKE Cleaning Services grew through referrals. I designed and built their first website so people could see their work and ask for a quote.</p><a href="#work/kke" class="link">Read the case study ↗</a></div><a href="#work/kke" class="board"><img src="./media/case9f9.webp" loading="lazy" alt="KKE design board with a desktop website, phones and company identity"></a></article>
+<section class="maintenance">
+<small>02 / Client website support</small>
+<div><h2>Small screens,<br><i>real fixes.</i></h2><p>I also work on existing WordPress sites. I use Elementor to adjust page layouts, update content and fix spacing on mobile after client feedback.</p></div>
+<div class="mini"><small>Responsive layout demo</small><div class="screen"><div><b>JM</b><span>● ● ●</span></div><div><span>One design.<br>Two sizes.</span><i></i></div></div><button id="device" class="link" aria-pressed="false">Try mobile view</button></div>
+</section>
+<section id="about"><figure><img src="./media/me.webp" alt="Jonah Mong" loading="lazy"><figcaption>Jonah Mong &nbsp; / &nbsp; Kajang, MY</figcaption></figure>
+<div><small>Behind the work</small><h2>Hi, I’m <i>Jonah.</i></h2>
+<p>I study Graphic Design &amp; Multimedia at Universiti Tunku Abdul Rahman. My favourite part of designing a website is getting it to work in someone else’s hands.</p>
+<p>I sketch the flow in Figma, build it in the browser and try it on a phone. If a visitor has to hunt for the next step, that’s where I start again.</p>
+<details><summary>Web design &amp; development</summary>Wireframes, interactive prototypes, responsive HTML and CSS, WordPress, Elementor and GitHub Pages.</details>
+<details><summary>Visual design &amp; motion</summary>Illustrator, Photoshop, InDesign, Procreate and After Effects for print, storyboards and moving type.</details>
+<details><summary>Experiments</summary>I explore how n8n workflows and AI tools can help with repetitive tasks and early visual ideas. Kern, my checkerboard mascot, is one of my experiments in giving an interface a personality.</details></div>
+</section>
+<footer id="contact"><small>Have a website in mind?</small><h2><a href="mailto:mongjonah1229@gmail.com">Let’s <i>talk</i> ↗</a></h2>
+<div class="email"><a href="mailto:mongjonah1229@gmail.com">mongjonah1229@gmail.com</a><button id="copy">Copy</button></div>
+<div class="social"><a href="https://www.behance.net/mongjonah" target="_blank" rel="noopener">Behance ↗</a><a href="https://www.linkedin.com/in/jonah-mong-329883391" target="_blank" rel="noopener">LinkedIn ↗</a><a href="https://github.com/Jonah0412" target="_blank" rel="noopener">GitHub ↗</a></div>
+<a href="#home" class="peek" aria-label="Back to top"><img src="./media/peek.webp" loading="lazy" alt="Kern peeking up"></a>
+<div class="credit"><span>© Jonah Mong 2026</span><a href="#home">Back to top ↑</a></div>
+</footer>
+</main>
+<dialog id="project" aria-label="Project detail"><button class="close" aria-label="Close project">×</button><article id="detail"></article></dialog>
+</body>
 </html>
