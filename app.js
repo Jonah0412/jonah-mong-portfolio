@@ -77,7 +77,7 @@ function select(i){
   dots.children[j].setAttribute('aria-current',j===current)
  })
  $('#category').textContent=num(current)+' / 09    —    '+p.kind
- $('#selected').href=path(p);$('#selected').textContent=p.name+' ↗'
+ $('#selected').href=path(p);$('#selected').textContent=p.name+' ↗'
 }
 select(0)
 $('#prev').onclick=()=>select(current-1)
@@ -201,6 +201,27 @@ if(!motion.matches && 'IntersectionObserver' in window){
    entry.target.classList.add('arrive');reveal.unobserve(entry.target)
   }
  },{threshold:.06})
- for(const el of document.querySelectorAll('.workhead,.highlight > div,.maintenance > div,#about > div,footer h2'))reveal.observe(el)
+ for(const el of document.querySelectorAll('.workhead h2,.highlight h2,.maintenance h2,#about h2,footer h2'))reveal.observe(el)
 }
+
+
+let previousY=scrollY,pending=false
+const ribbon=$('.tape textPath')
+function syncScroll(){
+ pending=false
+ if(!project.open&&!menu.open){
+  if(Math.abs(previousY-scrollY)>5||scrollY<120){
+   tab.classList.toggle('away',scrollY>120&&scrollY>previousY)
+   previousY=scrollY
+  }
+  if(!motion.matches){
+   const distance=ribbon.closest('.tape').getBoundingClientRect()
+   if(distance.bottom>0&&distance.top<innerHeight){
+    ribbon.setAttribute('startOffset',-24+24*distance.bottom/(innerHeight+distance.height)+'%')
+   }
+  }
+ }
+}
+addEventListener('scroll',()=>{if(!pending){pending=true;requestAnimationFrame(syncScroll)}},{passive:true})
+syncScroll()
 
