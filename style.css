@@ -142,3 +142,46 @@ nav{padding:7vh 5vw;display:grid;align-content:center;height:100%;counter-reset:
 @media(max-width:700px) and (orientation:landscape){.annotation{right:3%;font-size:3.3vw}.intro{font-size:3.2vw}}
 @media(min-aspect-ratio:1/1) and (max-aspect-ratio:5/4){h1{top:17%}.character{top:55%}}
 
+
+/* The Three.js view extends beyond the button to leave space for hands and confetti. */
+#kern{position:relative;aspect-ratio:1;touch-action:pan-y}
+#kern canvas{pointer-events:none;position:absolute;inset:-26%;width:152%;height:152%;opacity:0;transition:opacity .26s}
+#kern.rendered canvas{opacity:1}
+#kern img{transition:opacity .25s}
+#kern.rendered img{opacity:0;animation:none;filter:none}
+.character.interactive:before{content:'';position:absolute;left:17%;bottom:0;width:66%;height:7%;border-radius:50%;background:radial-gradient(ellipse,#01062b82,transparent 68%);filter:blur(5px);pointer-events:none;animation:breathe 3s ease-in-out infinite}
+@keyframes breathe{50%{transform:scaleX(.76);opacity:.6}}
+#home:before{transform:scale(calc(1 + .22 * var(--exit,0)));transform-origin:center 85%}
+#home .intro,#home .annotation{translate:0 calc(90% * var(--exit,0));opacity:calc(1 - 2.6 * var(--exit,0))}
+h1 span{animation:none;perspective:800px}
+h1 span b{display:inline-block;font:inherit;letter-spacing:inherit}
+h1 span i{transform-origin:center center}
+#deck .slide{transition:none;cursor:grab}
+#deck .slide.active{cursor:pointer}
+#deck.grabbing .slide,#deck.grabbing{cursor:grabbing}
+#deck.grabbing .slide img{transform:scale(1.025)}
+#deck.grabbing .slide:after{transform:translateY(90px)}
+#gallery{perspective:1400px}
+#work{position:relative;isolation:isolate}
+#menu[open],#project[open]{animation:none}
+#menu nav a{transition:color .35s}
+#menu nav a:hover{transform:none}
+#menu::backdrop,#project::backdrop{background:transparent}
+#menu::backdrop{backdrop-filter:none}
+#menu img{pointer-events:none}
+#viewer[open]{animation:appear .3s var(--ease)}
+@keyframes appear{from{opacity:.12}}
+#project .reading{position:fixed;top:0;left:0;width:100%;height:4px;background:var(--lilac);transform-origin:left;transform:scaleX(0);pointer-events:none;z-index:5}
+#detail .frames button{overflow:hidden;border-radius:6px}
+#detail .frames button img{transition:transform .6s var(--ease)}
+#detail .frames button:hover img{transform:scale(1.035)}
+#detail .nextcase{transition:background .45s,padding-left .65s var(--ease)}
+#detail .nextcase:hover{background:var(--cream);padding-left:9vw}
+#about details{overflow:hidden}
+#about figure img,.board img{transform-origin:center}
+#index a img{transition:none}
+#index a:hover img{transform:none}
+html.lenis,html.lenis body{height:auto;scroll-behavior:auto!important}
+@media (hover:hover){#kern{touch-action:none}}
+@media (prefers-reduced-motion:reduce){#kern{touch-action:pan-y}#home .character,#home .intro,#home .annotation{translate:none!important;opacity:1!important}#kern canvas{display:none}#kern.rendered img{opacity:1}#home h1 span{translate:none!important}}
+

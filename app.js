@@ -1,3 +1,5 @@
+import {gsap} from 'gsap'
+import Lenis from 'lenis'
 const $=selector=>document.querySelector(selector)
 const projects=[
  {id:'kke',name:'KKE Cleaning Services',kind:'Client website',role:'Research, UI/UX, development & launch',url:'259867877/KKE-Cleaning-Services-Website-UIUX-Design',headline:'A first website for a local business.',intro:'KKE has cleaned homes, factories and offices around Seremban since 2007. A referral could give someone a phone number, but where could they see the work? For my final-year project I took the company’s first official site from Figma to launch.',sections:[
@@ -33,7 +35,7 @@ fit();addEventListener('resize',fit);document.fonts.ready.then(fit)
 
 const tab=$('#tab'),menu=$('#menu'),detail=$('#detail'),project=$('#project'),kern=$('#kern')
 let pull,drag
-function openMenu(){if(!menu.open){menu.showModal();tab.setAttribute('aria-expanded','true')}}
+function openMenu(){displayMenu()}
 tab.onclick=openMenu
 tab.onpointerdown=e=>{pull=e.clientY;tab.setPointerCapture(e.pointerId)}
 tab.onpointermove=e=>{if(pull!=null)tab.style.transform='translateY('+Math.max(0,Math.min(82,e.clientY-pull))+'px)'}
@@ -55,47 +57,218 @@ kern.onlostpointercapture=()=>{drag=null;kern.style.transition='transform .68s c
 kern.onclick=()=>{if(!motion.matches)kern.firstElementChild.animate([{transform:'rotate(0deg)'},{transform:'translateY(-18%) rotate(-15deg)',offset:.32},{transform:'translateY(2%) rotate(7deg)',offset:.72},{transform:'rotate(0deg)'}],{duration:620,easing:'ease-in-out'})}
 
 const deck=$('#deck'),dots=$('#dots'),index=$('#index'),gallery=$('#gallery')
-let current=0,startX=null,block=false
+// Native touch scrolling, eased wheel motion, and regular hash links.
+let smooth=null
+function smoothMode(){
+ smooth?.destroy();smooth=null
+ if(!motion.matches){
+  smooth=new Lenis({autoRaf:true,lerp:.115,smoothWheel:true,syncTouch:false,
+   prevent:node=>node.tagName==='DIALOG',virtualScroll:({event})=>!event.defaultPrevented&&!document.querySelector('dialog[open]')})
+ }
+}
+smoothMode();motion.addEventListener('change',smoothMode)
+function still(){
+ if(smooth?.isScrolling)smooth.scrollTo(scrollY,{immediate:true,force:true})
+}
+function navigate(el){
+ if(smooth){
+  smooth.resize()
+  smooth.scrollTo(el,{duration:Math.min(1.3,.65+Math.abs(el.getBoundingClientRect().top)/5200),
+   easing:t=>1-(1-t)**4})
+ }else el.scrollIntoView({behavior:'instant'})
+}
+document.addEventListener('click',e=>{
+ const link=e.target.closest('a[href^="#"]')
+ if(!link||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||link.hash.includes('/'))return
+ const goal=document.getElementById(link.hash.slice(1))
+ if(!goal)return
+ e.preventDefault()
+ if(location.hash!==link.hash)history.pushState(null,'',link.hash)
+ navigate(goal)
+ if(link.matches('.skip'))$('#mode').focus({preventScroll:true})
+})
+let menuAnim
+function displayMenu(){
+ if(menu.open)return
+ still();menu.showModal();tab.setAttribute('aria-expanded','true')
+ if(motion.matches)return
+ menuAnim?.kill()
+ menuAnim=gsap.timeline().fromTo(menu,{clipPath:'ellipse(8% 0% at 92% 0%)'},{clipPath:'ellipse(160% 160% at 92% 0%)',duration:.65,ease:'power3.inOut'})
+ .fromTo('nav a',{yPercent:68,opacity:0},{yPercent:0,opacity:1,stagger:.054,duration:.48,ease:'power3.out',clearProps:'opacity,transform'},.22)
+ .fromTo('#menu img',{yPercent:95},{yPercent:0,rotation:-10,duration:.77,ease:'back.out(1.4)'},.28)
+}
+function hideMenu(instant=false){
+ menuAnim?.kill()
+ const done=()=>{menu.close();menu.style.clipPath=''}
+ if(instant||motion.matches){done();return}
+ menuAnim=gsap.to(menu,{clipPath:'ellipse(8% 0% at 92% 0%)',duration:.46,ease:'power3.inOut',onComplete:done})
+}
+menu.oncancel=e=>{e.preventDefault();hideMenu()}
+menu.onclick=e=>{
+ const link=e.target.closest('a')
+ if(link){
+  if(link.hash.includes('/')){hideMenu(true);return}
+  e.preventDefault()
+  if(location.hash!==link.hash)history.pushState(null,'',link.hash)
+  navigate(document.getElementById(link.hash.slice(1)))
+  hideMenu()
+ }else if(e.target.closest('button'))hideMenu()
+}
+let caseAnim,origin=null,caseTimeline=0
+function aperture(anchor){
+ if(!anchor||!anchor.isConnected||anchor.closest('#menu'))return null
+ const r=anchor.getBoundingClientRect()
+ if(!r.width||r.bottom<0||r.top>innerHeight)return null
+ const left=Math.max(0,r.left),right=Math.max(0,innerWidth-r.right)
+ const top=Math.max(0,r.top),bottom=Math.max(0,innerHeight-r.bottom)
+ return 'inset('+[top,right,bottom,left].join('px ')+'px round 18px)'
+}
+const full='inset(0px 0px 0px 0px round 0px)'
+const fold='inset(100% 0px 0px 0px round 0px)'
+function openTransition(switching){
+ caseTimeline++
+ caseAnim?.kill()
+ if(motion.matches){project.style.clipPath='';return}
+ caseAnim=gsap.timeline()
+ if(!switching){
+  const from=aperture(origin)||fold
+  caseAnim.fromTo(project,{clipPath:from},{clipPath:full,duration:.62,ease:'power3.inOut',clearProps:'clipPath'})
+ }else project.style.clipPath=''
+ caseAnim.fromTo('#detail .meta,#detail h2,#detail .lead img,#detail .lead>div',
+ {y:switching?45:65,opacity:.02,rotateX:-9},{opacity:1,y:0,rotateX:0,duration:.68,stagger:.065,ease:'power3.out',clearProps:'transform,opacity'},switching?0:.15)
+}
+function dismiss(){
+ const id=++caseTimeline
+ caseAnim?.kill()
+ const finish=()=>{
+  if(caseTimeline!==id)return
+  project.close()
+  project.style.clipPath=''
+  detail.replaceChildren()
+  origin=null
+ }
+ $('#project video')?.pause()
+ if(motion.matches){finish();return}
+ caseAnim=gsap.fromTo(project,{clipPath:full},{clipPath:aperture(origin)||fold,duration:.48,ease:'power3.inOut',onComplete:finish})
+}
+const progress=document.createElement('div')
+progress.className='reading';progress.setAttribute('aria-hidden','true')
+project.prepend(progress)
+project.addEventListener('scroll',()=>{
+ progress.style.transform='scaleX('+Math.max(0,Math.min(1,project.scrollTop/Math.max(1,project.scrollHeight-project.clientHeight)))+')'
+},{passive:true})
+
+let current=0,block=false,swipe=null,wheelTimer=0
+const rail={position:0,spread:0}
+const cardList=[]
+const loopDistance=d=>d-Math.round(d/count)*count
 projects.forEach((p,i)=>{
  const slide=document.createElement('a')
  slide.className='slide';slide.href=path(p);slide.dataset.id=p.id;slide.draggable=false
  slide.innerHTML='<img draggable="false" src="'+cover(p)+'" alt="'+p.name+'">'
  slide.onclick=e=>{if(block||i!==current){e.preventDefault();if(!block)select(i)}}
- deck.append(slide)
+ deck.append(slide);cardList.push(slide)
  const dot=document.createElement('button')
  dot.setAttribute('aria-label','Show '+p.name);dot.onclick=()=>select(i);dots.append(dot)
  index.insertAdjacentHTML('beforeend','<a href="'+path(p)+'">'+image(covers[p.id]||p.id,'')+'<small>'+num(i)+' / '+p.kind+'</small><span>'+p.name+' ↗</span></a>')
 })
-function select(i){
+function paintDeck(){
+ for(let j=0;j<count;j++){
+  const d=loopDistance(j-rail.position),dist=Math.abs(d),s=cardList[j]
+  const visible=dist<2.2
+  s.style.visibility=visible?'visible':'hidden'
+  if(!visible)continue
+  const bend=Math.min(1.7,dist),depth=Math.min(1,bend)
+  const offset=d*(99+rail.spread*22)
+  const scale=1-depth*.128-rail.spread*.075
+  s.style.zIndex=String(100-Math.round(dist*25))
+  s.style.transform='translate3d('+ (offset-50)+'%,'+(bend*bend*6+rail.spread*14)+'%,0) rotateY('+(-d*26)+'deg) rotateZ('+(d*(5.5+rail.spread*7))+'deg) scale('+scale+')'
+  s.style.opacity=String(Math.min(1,(2.2-dist)*1.8))
+ }
+}
+function label(i,animate=true){
+ const previous=current
  current=wrap(i)
  const p=projects[current]
- ;[...deck.children].forEach((s,j)=>{
-  const d=wrap(j-current+4)-4
-  s.style.setProperty('--d',d);s.style.setProperty('--s',d?'.86':'1')
-  s.style.opacity=Math.abs(d)>1?'0':'1';s.style.zIndex=5-Math.abs(d);s.style.pointerEvents=Math.abs(d)>1?'none':'auto'
-  s.classList.toggle('active',!d);s.tabIndex=d?-1:0;s.setAttribute('aria-hidden',Boolean(d))
-  dots.children[j].setAttribute('aria-current',j===current)
+ cardList.forEach((s,j)=>{
+  const active=current===j
+  s.classList.toggle('active',active);s.tabIndex=active?0:-1;s.setAttribute('aria-hidden',!active)
+  dots.children[j].setAttribute('aria-current',active)
  })
  $('#category').textContent=num(current)+' / 09    —    '+p.kind
  $('#selected').href=path(p);$('#selected').textContent=p.name+' ↗'
+ if(animate&&previous!==current&&!motion.matches){
+  gsap.fromTo('.controls h3,#category',{y:12,opacity:.3},{y:0,opacity:1,duration:.36,ease:'power3.out',overwrite:true,stagger:.035})
+ }
 }
-select(0)
+function select(i){
+ clearTimeout(wheelTimer)
+ label(i)
+ const to=rail.position+loopDistance(current-rail.position)
+ gsap.killTweensOf(rail,'position')
+ if(motion.matches){rail.position=to;paintDeck();return}
+ gsap.to(rail,{position:to,duration:.76,ease:'power3.out',onUpdate:paintDeck})
+}
+label(0,false);paintDeck()
 $('#prev').onclick=()=>select(current-1)
 $('#next').onclick=()=>select(current+1)
 document.addEventListener('keydown',e=>{
  if(menu.open||project.open||gallery.hidden||!['ArrowLeft','ArrowRight'].includes(e.key))return
  const box=gallery.getBoundingClientRect()
- if(box.top<innerHeight*.65&&box.bottom>innerHeight*.35){e.preventDefault();select(current+(e.key==='ArrowRight'?1:-1))}
+ if(box.top<innerHeight*.65&&box.bottom>innerHeight*.35){
+  e.preventDefault();select(current+(e.key==='ArrowRight'?1:-1))
+  if(deck.contains(document.activeElement))cardList[current].focus({preventScroll:true})
+ }
 })
-deck.onpointerdown=e=>{startX=e.clientX;block=false}
-deck.onpointermove=e=>{if(startX!==null&&Math.abs(e.clientX-startX)>12)deck.setPointerCapture(e.pointerId)}
-deck.onpointerup=e=>{if(startX!==null&&Math.abs(e.clientX-startX)>32){block=true;select(current+(e.clientX<startX?1:-1));setTimeout(()=>block=false,300)}startX=null}
-deck.onpointercancel=()=>startX=null
+deck.onpointerdown=e=>{
+ if(e.button!==0||swipe)return
+ block=false;clearTimeout(wheelTimer)
+ gsap.killTweensOf(rail,'position')
+ swipe={id:e.pointerId,x:e.clientX,last:e.clientX,t:e.timeStamp,base:rail.position,v:0,width:cardList[0].offsetWidth}
+}
+function trackRail(n){
+ rail.position=n;paintDeck()
+ const closest=wrap(Math.round(n)%count)
+ if(closest!==current)label(closest,false)
+}
+deck.onpointermove=e=>{
+ if(!swipe||e.pointerId!==swipe.id)return
+ const dx=e.clientX-swipe.x
+ if(Math.abs(dx)<6&&!block)return
+ if(!block){block=true;deck.setPointerCapture(e.pointerId);deck.classList.add('grabbing')}
+ const v=(swipe.last-e.clientX)/Math.max(8,e.timeStamp-swipe.t)
+ swipe.v=.57*v+.43*swipe.v
+ swipe.last=e.clientX;swipe.t=e.timeStamp
+ if(!motion.matches)trackRail(swipe.base-dx/swipe.width)
+}
+function settle(e){
+ if(!swipe||e.pointerId!==swipe.id)return
+ const step=swipe.x-swipe.last
+ const fling=e.timeStamp-swipe.t<100?Math.max(-1.35,Math.min(1.35,swipe.v*180/swipe.width)):0
+ let target=Math.round(rail.position+fling)
+ if(block&&Math.abs(step)>swipe.width*.18&&Math.round(swipe.base)===target)target+=Math.sign(step)
+ if(motion.matches&&block)target=Math.round(swipe.base)+Math.sign(step)
+ swipe=null;deck.classList.remove('grabbing');select(target%count)
+ if(block)setTimeout(()=>{if(!swipe)block=false},90)
+}
+deck.onpointerup=deck.onpointercancel=deck.onlostpointercapture=settle
+window.addEventListener('pointerup',settle)
+deck.addEventListener('wheel',e=>{
+ if(e.ctrlKey||swipe||Math.abs(e.deltaX)<=Math.abs(e.deltaY)*1.45)return
+ e.preventDefault();clearTimeout(wheelTimer)
+ gsap.killTweensOf(rail,'position')
+ trackRail(rail.position+e.deltaX/cardList[0].offsetWidth)
+ wheelTimer=setTimeout(()=>select(current),125)
+},{passive:false})
 $('#mode').onclick=()=>{
  gallery.hidden=!gallery.hidden;index.hidden=!gallery.hidden
  $('#mode').innerHTML=gallery.hidden?'<span class="gridicon">◫</span> View gallery':'<span class="gridicon">⊞</span> View index'
+ if(!motion.matches)gsap.fromTo(gallery.hidden?'#index a':'#gallery',{y:40,opacity:0,rotationX:12},{y:0,opacity:1,rotationX:0,duration:.68,stagger:.045,ease:'power3.out',clearProps:'transform,opacity',overwrite:true})
 }
+
 function show(p){
+ const switching=project.open
+ still()
  project.dataset.id=p.id
  const i=projects.indexOf(p),next=projects[wrap(i+1)]
  document.title=p.name+' — Jonah Mong'
@@ -107,6 +280,8 @@ function show(p){
  '<a class="nextcase" href="'+path(next)+'"><small>Next project / '+num(wrap(i+1))+'</small>'+next.name+' ↗</a>'
  if(p.id==='kke')attachComparison()
  if(!project.open)project.showModal()
+ progress.style.transform='scaleX(0)'
+ openTransition(switching)
  project.scrollTop=0;$('#project .close').focus({preventScroll:true})
 }
 function route(){
@@ -114,17 +289,18 @@ function route(){
  const p=projects.find(p=>path(p)===location.hash)
  if(menu.open)menu.close()
  if(p){show(p);return}
- if(project.open)project.close()
- detail.replaceChildren();document.title=title
+ if(project.open)dismiss()
+ document.title=title
 }
 function closeCase(){
  if(history.state?.case){history.back();return}
- history.replaceState(null,'','#work');route();$('#work').scrollIntoView()
+ history.replaceState(null,'','#work');route();navigate($('#work'))
 }
 document.addEventListener('click',e=>{
  const a=e.target.closest('a')
  if(!a||e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||!projects.some(p=>path(p)===a.hash))return
  e.preventDefault()
+ if(!project.open)origin=a.id==='selected'?$('.slide.active'):a
  if(project.open)history.replaceState(history.state,'',a.hash)
  else history.pushState({case:true},'',a.hash)
  route()
@@ -171,6 +347,7 @@ function viewFrame(i){
  img.alt=source.alt;img.src=source.src
  $('#large').replaceChildren(img)
  $('#large').scrollTop=0
+ if(!motion.matches)gsap.from(img,{scale:.94,opacity:0,duration:.36,ease:'power2.out'})
  $('#paging small').textContent=num(frame)+' / '+String(frames.length).padStart(2,'0')
 }
 detail.onclick=e=>{
@@ -194,22 +371,124 @@ viewer.onkeydown=e=>{
 viewer.onclose=()=>{frames=[];$('#large').replaceChildren()}
 route()
 
-// Let the gallery settle into its curved arrangement as it enters the screen.
-if(!motion.matches && 'IntersectionObserver' in window){
- const reveal=new IntersectionObserver(entries=>{
+
+// One animation pass for the visible sections. Follow scroll position in both directions.
+const home=$('#home'), word=$('h1'),board=$('.board'),photo=$('#about figure')
+const pieces=[...word.children]
+const clamp01=v=>Math.max(0,Math.min(1,v))
+let lastScroll=scrollY
+function story(){
+ const h=innerHeight
+ const exit=clamp01(scrollY/home.offsetHeight)
+ const range=gallery.getBoundingClientRect()
+ const workBox=$('#work').getBoundingClientRect()
+ const offset=el=>clamp01((h-el.getBoundingClientRect().top)/(h+el.offsetHeight))
+ const projectBoard=offset(board),portrait=offset(photo),contact=offset($('footer'))
+ if(motion.matches){
+  for(const el of [...pieces,board,photo,$('.character'),$('.peek')])el.style.removeProperty('translate')
+  home.style.removeProperty('--exit');$('#work').style.borderRadius=''
+  rail.spread=0;paintDeck();return
+ }
+ if(exit<1||lastScroll<home.offsetHeight){
+  pieces[0].style.translate=(-exit*41)+'% '+(exit*73)+'%'
+  pieces[1].style.translate=(exit*41)+'% '+(exit*73)+'%'
+  $('.character').style.translate='0 '+(exit*63)+'%'
+  home.style.setProperty('--exit',exit)
+ }
+ const curve=clamp01(workBox.top/h)*11
+ $('#work').style.borderRadius=curve+'vw '+curve+'vw 0 0'
+ if(!gallery.hidden&&range.bottom>=0&&range.top<h){
+  rail.spread=clamp01((range.top/h-.27)*1.38)
+  paintDeck()
+ }
+ board.style.translate='0 '+((.5-projectBoard)*25)+'%'
+ photo.style.translate='0 '+((.5-portrait)*20)+'%'
+ $('.peek').style.translate='0 '+(clamp01(1.3-contact*3.15)*85)+'%'
+ lastScroll=scrollY
+}
+motion.addEventListener('change',story);window.addEventListener('resize',story)
+if(!motion.matches){
+ const letters=[]
+ for(const span of pieces){
+  for(const node of [...span.childNodes]){
+   if(node.nodeType===3){
+    const block=[...node.textContent].map(ch=>{const l=document.createElement('b');l.textContent=ch;letters.push(l);return l})
+    node.replaceWith(...block)
+   }else letters.push(node)
+  }
+ }
+ fit()
+ gsap.fromTo(letters,{opacity:0,yPercent:80,rotateX:-74},{opacity:1,yPercent:0,rotateX:0,duration:1,stagger:.045,ease:'expo.out',clearProps:'opacity,transform'})
+ gsap.from('header > *,.intro,.baseline a',{opacity:0,y:18,duration:.85,stagger:.048,ease:'power3.out',clearProps:'transform,opacity'})
+ gsap.from('.annotation',{opacity:0,delay:.88,duration:.48})
+ const arrow=$('.annotation path')
+ const length=arrow.getTotalLength()
+ gsap.fromTo(arrow,{strokeDasharray:length,strokeDashoffset:length},{strokeDashoffset:0,delay:1,duration:.98,ease:'power2.inOut'})
+}
+if('IntersectionObserver' in window){
+ const arrival=new IntersectionObserver(entries=>{
   for(const entry of entries)if(entry.isIntersecting){
-   entry.target.classList.add('arrive');reveal.unobserve(entry.target)
+   arrival.unobserve(entry.target)
+   if(!motion.matches)gsap.fromTo(entry.target,{opacity:.12,y:38,rotationX:14},{opacity:1,y:0,rotationX:0,duration:.83,ease:'power3.out',clearProps:'transform,opacity'})
   }
  },{threshold:.06})
- for(const el of document.querySelectorAll('.workhead h2,.highlight h2,.maintenance h2,#about h2,footer h2'))reveal.observe(el)
+ document.querySelectorAll('.workhead h2,.highlight h2,.maintenance h2,#about h2,footer h2,.highlight p,.maintenance p,#about details').forEach(el=>arrival.observe(el))
 }
-
-
+// Small pointer responses use individual transforms to keep focus and tap geometry intact.
+for(const el of document.querySelectorAll('#prev,#next,.baseline b,.brand i,.link,.social a,.close')){
+ const parent=el.matches('.baseline b,.brand i')?el.parentElement:el
+ const state={x:0,y:0}
+ const update=()=>el.style.translate=state.x+'px '+state.y+'px'
+ parent.addEventListener('pointermove',e=>{
+  if(e.pointerType!=='mouse'||motion.matches)return
+  const r=parent.getBoundingClientRect()
+  gsap.to(state,{x:(e.clientX-r.left-r.width/2)*.23,y:(e.clientY-r.top-r.height/2)*.3,duration:.32,overwrite:true,onUpdate:update})
+ })
+ parent.addEventListener('pointerleave',()=>gsap.to(state,{x:0,y:0,ease:'elastic.out(1,.5)',duration:.65,overwrite:true,onUpdate:update}))
+}
+for(const target of [board,photo,$('.screen'),...index.children]){
+ const el=target.querySelector('img')||target
+ target.addEventListener('pointermove',event=>{
+  if(motion.matches||event.pointerType!=='mouse')return
+  const r=target.getBoundingClientRect()
+  const x=(event.clientX-r.left)/r.width-.5,y=(event.clientY-r.top)/r.height-.5
+  gsap.to(el,{transformPerspective:900,rotateX:-y*17,rotateY:x*21,scale:1.025,duration:.42,ease:'power3.out',overwrite:true})
+ })
+ target.addEventListener('pointerleave',()=>gsap.to(el,{rotateX:0,rotateY:0,scale:1,duration:.8,ease:'elastic.out(1,.68)',overwrite:true,clearProps:'transform'}))
+}
+for(const summary of document.querySelectorAll('#about summary')){
+ summary.onclick=e=>{
+  if(motion.matches)return
+  e.preventDefault()
+  const el=summary.parentNode
+  const open=el.dataset.open!=='true'
+  el.dataset.open=String(open)
+  const start=el.getBoundingClientRect().height
+  gsap.killTweensOf(el,'height')
+  el.style.height='';el.open=open
+  const end=el.getBoundingClientRect().height
+  el.open=true
+  gsap.fromTo(el,{height:start},{height:end,duration:.42,ease:'power3.inOut',onComplete:()=>{
+   el.open=open;el.style.height=''
+  }})
+ }
+}
+if(!motion.matches){
+ import('./kern.js').then(({mountKern})=>{
+  if(!mountKern(kern,home,motion))return
+  kern.style.transform=''
+  home.onpointermove=home.onpointerleave=null
+  $('.annotation em').textContent='Spin Kern ↔'
+  $('.character').classList.add('interactive')
+ }).catch(()=>{kern.classList.remove('rendered')})
+}
+story()
 let previousY=scrollY,pending=false
 const ribbon=$('.tape textPath')
 function syncScroll(){
  pending=false
  if(!project.open&&!menu.open){
+  story()
   if(Math.abs(previousY-scrollY)>5||scrollY<120){
    tab.classList.toggle('away',scrollY>120&&scrollY>previousY)
    previousY=scrollY
