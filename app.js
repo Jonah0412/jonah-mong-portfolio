@@ -90,12 +90,12 @@ document.addEventListener('click',e=>{
 let menuAnim
 function displayMenu(){
  if(menu.open)return
- still();menu.showModal();tab.setAttribute('aria-expanded','true')
+ still();menu.showModal();scheduleLook();tab.setAttribute('aria-expanded','true')
  if(motion.matches)return
  menuAnim?.kill()
  menuAnim=gsap.timeline().fromTo(menu,{clipPath:'ellipse(8% 0% at 92% 0%)'},{clipPath:'ellipse(160% 160% at 92% 0%)',duration:.65,ease:'power3.inOut'})
  .fromTo('nav a',{yPercent:68,opacity:0},{yPercent:0,opacity:1,stagger:.054,duration:.48,ease:'power3.out',clearProps:'opacity,transform'},.22)
- .fromTo('#menu img',{yPercent:95},{yPercent:0,rotation:-10,duration:.77,ease:'back.out(1.4)'},.28)
+ .fromTo('.menu-face',{yPercent:115},{yPercent:0,duration:.73,ease:'back.out(1.25)',clearProps:'transform'},.3)
 }
 function hideMenu(instant=false){
  menuAnim?.kill()
@@ -383,7 +383,8 @@ function story(){
  const range=gallery.getBoundingClientRect()
  const workBox=$('#work').getBoundingClientRect()
  const offset=el=>clamp01((h-el.getBoundingClientRect().top)/(h+el.offsetHeight))
- const projectBoard=offset(board),portrait=offset(photo),contact=offset($('footer'))
+ const projectBoard=offset(board),portrait=offset(photo)
+ const remaining=$('footer').getBoundingClientRect().bottom-h
  if(motion.matches){
   for(const el of [...pieces,board,photo,$('.character'),$('.peek')])el.style.removeProperty('translate')
   home.style.removeProperty('--exit');$('#work').style.borderRadius=''
@@ -403,11 +404,12 @@ function story(){
  }
  board.style.translate='0 '+((.5-projectBoard)*25)+'%'
  photo.style.translate='0 '+((.5-portrait)*20)+'%'
- $('.peek').style.translate='0 '+(clamp01(1.3-contact*3.15)*85)+'%'
+ $('.peek').style.translate='0 '+(clamp01(remaining/(h*.4))*80)+'%'
  lastScroll=scrollY
 }
 motion.addEventListener('change',story);window.addEventListener('resize',story)
-if(!motion.matches){
+function enterHome(){
+ if(motion.matches)return
  const letters=[]
  for(const span of pieces){
   for(const node of [...span.childNodes]){
@@ -473,15 +475,55 @@ for(const summary of document.querySelectorAll('#about summary')){
   }})
  }
 }
-if(!motion.matches){
- import('./kern.js').then(({mountKern})=>{
+const modelReady=motion.matches ? Promise.resolve() : import('./kern.js').then(({mountKern})=>{
   if(!mountKern(kern,home,motion))return
   kern.style.transform=''
   home.onpointermove=home.onpointerleave=null
   $('.annotation em').textContent='Spin Kern ↔'
   $('.character').classList.add('interactive')
  }).catch(()=>{kern.classList.remove('rendered')})
+const splash=$('#loading')
+if(splash&&!splash.hidden){
+ // Wait for the hero model and fallback. A slow connection must never lock the page.
+ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms))
+ const ready=Promise.allSettled([modelReady,kern.querySelector('img').decode(),document.fonts.ready,wait(1150)])
+ const finish=()=>{
+  if(!splash.isConnected){enterHome();return}
+  enterHome()
+  gsap.to(splash,{yPercent:-100,duration:.62,ease:'power3.inOut',onComplete:()=>splash.remove()})
+  gsap.to('.loader-art',{yPercent:75,scale:.8,duration:.5,ease:'power2.in'})
+ }
+ Promise.race([ready,wait(2950)]).then(finish)
+}else enterHome()
+
+// Both peeking poses use pupil motion within the original eye silhouettes.
+const faces=[...document.querySelectorAll('.gaze')]
+let pointer=null,gazeFrame=0
+function look(){
+ gazeFrame=0
+ const active=menu.open ? faces[0] : faces[1]
+ const r=active.getBoundingClientRect()
+ if(!r.width||r.top>innerHeight||r.bottom<0)return
+ for(const eye of active.children){
+  const box=eye.getBoundingClientRect()
+  const dx=pointer ? pointer.x-box.left-box.width*.5 : 0
+  const dy=pointer ? pointer.y-box.top-box.height*.51 : 0
+  const distance=Math.hypot(dx,dy,box.width*.95)
+  const x=dx/distance*69
+  const y=pointer ? dy/distance*59 : -30
+  eye.firstElementChild.style.transform='translate('+x+'%,'+y+'%)'
+ }
 }
+function scheduleLook(){if(!gazeFrame&&!motion.matches)gazeFrame=requestAnimationFrame(look)}
+function aim(e){pointer={x:e.clientX,y:e.clientY};scheduleLook()}
+function relax(){pointer=null;scheduleLook()}
+window.addEventListener('pointermove',aim,{passive:true})
+window.addEventListener('pointerdown',aim,{passive:true})
+document.documentElement.addEventListener('pointerleave',relax)
+window.addEventListener('blur',relax)
+window.addEventListener('resize',scheduleLook)
+window.addEventListener('scroll',scheduleLook,{passive:true})
+menu.addEventListener('close',scheduleLook)
 story()
 let previousY=scrollY,pending=false
 const ribbon=$('.tape textPath')

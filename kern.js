@@ -1,51 +1,66 @@
-import {WebGLRenderer, Scene, Group, Mesh, OrthographicCamera, SphereGeometry,
+import {WebGLRenderer, Scene, Group, Mesh, PerspectiveCamera, SphereGeometry,
   ShaderMaterial, Vector3, BufferGeometry, Float32BufferAttribute, TorusGeometry} from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 
 // Studio lights in view space, with a wrapped checker pattern in object space.
 // The two elliptical occlusion lobes under the eyes stay attached during spins.
 const vertexShader = `
-varying vec3 P,N;
+varying vec3 P,N,V;
 void main(){
  P=position;
+ V=-(modelViewMatrix*vec4(position,1.)).xyz;
  N=normalMatrix*normal;
  gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
 }`
 const fragmentShader=`
-varying vec3 P,N;
+varying vec3 P,N,V;
 uniform vec3 tint;
 uniform float kind;
 uniform float blink;
 void main(){
  vec3 n=normalize(N);
- vec3 light=normalize(vec3(-.52,.77,.75));
+ vec3 v=normalize(V);
+ vec3 light=normalize(vec3(-.66,.85,.64));
  float key=dot(n,light);
- float rim=pow(1.-max(0.,n.z),3.);
- float softLight=pow(max(dot(n,normalize(light+vec3(0,0,1))),0.),15.);
+ float rim=pow(1.-clamp(dot(n,v),0.,1.),3.);
+ float softLight=pow(max(dot(n,normalize(light+v)),0.),15.);
  vec3 base=tint;
  float ao=1.;
  if(kind==1.) {
    vec3 q=abs(P);
    vec2 width=max(fwidth(q.xy)*.65,vec2(.0006));
    vec2 c=smoothstep(.505-width,.505+width,q.xy);
-   float side=smoothstep(-.012,.012,-P.z);
+   float side=1.-smoothstep(.39,.41,abs(P.z));
    float pattern=abs(c.x-c.y);
    pattern=mix(pattern,1.-pattern,side);
-   base=mix(vec3(.132,.14,.226),vec3(.98,.91,.823),pattern);
-   vec2 dist=vec2(q.x-.415,P.y+.055)/vec2(.435,.56*blink+.025);
+   base=mix(vec3(.137,.15,.234),vec3(1.,.923,.838),pattern);
+   vec2 dist=vec2(abs(P.x-.065)-.426,P.y+.10)/vec2(.458,.562*blink+.052);
    float shade=1.-smoothstep(.75,1.48,length(dist));
-   ao-=.36*shade*smoothstep(.24,.48,P.z);
+   ao-=.43*shade*smoothstep(.65,.89,P.z);
+   float seam=min(abs(q.x-.505),abs(q.y-.505));
+   ao-=.12*exp(-seam*90.);
+   ao-=.075*exp(-abs(q.z-.40)*65.);
+   ao-=.14*smoothstep(.5,1.55,-P.y);
+   ao-=.065*smoothstep(.3,1.55,P.x);
    ao-=.09*(1.-smoothstep(.0,.4,length(vec2(q.x-1.47,P.y))));
  } else if(kind==2.) {
    ao-=.25*(1.-smoothstep(-1.,-.3,P.z));
  } else if(kind==3.){
    ao-=.21*smoothstep(.5,1.,P.y);
  }
- vec3 lit=base*(.78+.23*key+.08*n.y)+vec3(.023,.025,.046)*softLight;
+ vec3 lit=base*(.67+.38*key+.09*n.y)+vec3(.085,.082,.104)*softLight;
+ // A broad lavender bounce from the floor and two softboxes around the silhouette.
+ lit+=vec3(.10,.09,.18)*smoothstep(.15,.95,-n.y);
+ lit+=vec3(.17,.16,.28)*pow(max(0.,dot(n,normalize(vec3(.94,.42,.04)))),8.);
+ if(kind==1.)lit+=vec3(.055,.048,.046)*smoothstep(.32,1.58,P.y);
+ if(kind==3.)lit*=1.-.32*(1.-smoothstep(-1.11,-1.045,P.y));
  lit+=vec3(.12,.125,.21)*rim*(.35+.65*max(0.,n.x));
  lit+=vec3(.13,.11,.075)*pow(max(0.,dot(n,normalize(vec3(-.3,1.,-.25)))),6.);
  lit+=vec3(.08,.058,.16)*pow(max(0.,dot(n,normalize(vec3(.67,-.6,-.2)))),4.);
- if(kind==4.)lit=base+vec3(.19,.18,.175)*softLight+vec3(.46)*pow(max(0.,dot(n,normalize(vec3(-.24,.45,1.)))),120.);
+ if(kind==4.){
+   float spec=max(0.,dot(n,normalize(vec3(-.23,.30,1.))));
+   lit=base+vec3(.20,.18,.17)*softLight+vec3(.145)*pow(spec,24.)+vec3(.63)*pow(spec,190.);
+ }
  float grain=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453);
  gl_FragColor=vec4(lit*ao+(grain-.5)*.014,1.);
 }`
@@ -77,8 +92,8 @@ export function mountKern(button,home,motion){
  const context=canvas.getContext('webgl2',options)
  if(!context)return false
  const renderer=new WebGLRenderer({canvas,context,...options})
- const scene=new Scene(),camera=new OrthographicCamera(-3.9,3.9,3.9,-3.9,.1,60)
- camera.position.z=12
+ const scene=new Scene(),camera=new PerspectiveCamera(40,1,.1,60)
+ camera.position.z=11.45
  const group=(parent,x=0,y=0,z=0)=>{const obj=new Group();obj.position.set(x,y,z);parent.add(obj);return obj}
  const mesh=(parent,g,m,x=0,y=0,z=0)=>{
   const obj=new Mesh(g,m);parent.add(obj);obj.position.set(x,y,z);return obj
@@ -95,7 +110,25 @@ export function mountKern(button,home,motion){
   obj.scale.set(w,h,d);return obj
  }
  const rig=group(scene),body=group(rig,0,.42)
- mesh(body,new RoundedBoxGeometry(3.04,3.04,1.07,7,.33),checker)
+ // Bow both faces of the cushion. Rounded edges flow into the side checks.
+ const cushion=new RoundedBoxGeometry(3.04,3.04,1.86,18,.465)
+ const positions=cushion.getAttribute('position'),normal=cushion.getAttribute('normal')
+ const point=new Vector3(),dir3=new Vector3()
+ for(let i=0;i<positions.count;i++){
+  point.fromBufferAttribute(positions,i)
+  dir3.fromBufferAttribute(normal,i)
+  const {x,y,z}=point
+  const tx=x/1.52,ty=y/1.52
+  const falloff=(1-tx*tx)*(1-ty*ty)
+  const depth=.197
+  positions.setZ(i,z*(1+depth*falloff))
+  dir3.z/=1+depth*falloff
+  dir3.x+=dir3.z*depth*z*2*tx*(1-ty*ty)/1.52
+  dir3.y+=dir3.z*depth*z*2*ty*(1-tx*tx)/1.52
+  dir3.normalize()
+  normal.setXYZ(i,dir3.x,dir3.y,dir3.z)
+ }
+ mesh(body,cushion,checker)
  const eyes=[],arms=[],legs=[]
  const glove=loft([
   [-.22,.001,.001,0,0],[-.12,.14,.15,0,0],[0,.183,.18,.02,0],
@@ -109,18 +142,18 @@ export function mountKern(button,home,motion){
   [-.47,.366,.354,0,.014],[-.28,.345,.355,0,0],[.02,.34,.347,0,0],
   [.17,.28,.285,0,0],[.23,.001,.001,0,0]])
  for(const dir of [-1,1]){
-  const eye=group(body,dir*.414,.035,.555)
-  oval(eye,cream,0,0,0,.431,.565,.308)
+  const eye=group(body,dir*.426,.035,1.125)
+  oval(eye,cream,0,0,0,.441,.574,.337)
   const iris=group(eye)
-  oval(iris,black,0,0,.29,.157,.225,.072)
+  oval(iris,black,0,0,.322,.157,.224,.108)
   eyes.push({eye,iris,dir})
-  const arm=group(body,dir*1.365,-.165,0)
+  const arm=group(body,dir*1.365,-.122,.17)
   const hand=group(arm)
   hand.scale.x=dir
   mesh(hand,glove,cream)
   const thumb=oval(hand,cream,-.118,.83,.008,.15,.29,.178)
   thumb.rotation.z=.45
-  const foot=group(body,dir*.745,-1.364,0)
+  const foot=group(body,dir*.745,-1.364,.09)
   mesh(foot,shoe,violet)
   arms.push(arm);legs.push(foot)
  }
@@ -156,27 +189,27 @@ export function mountKern(button,home,motion){
    angle+=vy*dt
    pitch*=Math.exp(-dt*6)
   }
-  press+=((grab?.09:0)-press)*ease
+  press+=((grab ? .09 : 0)-press)*ease
   lift+=(jump-lift)*(1-Math.exp(-dt*22))
   const initial=(1-motionStart)**4
   const bob=Math.sin(time*2.15)
   rig.rotation.order='YXZ'
-  rig.rotation.y=angle+x*.39+.105+.09*Math.sin(time*1.17)-initial*1.72+scroll*4.2
-  rig.rotation.x=.19+y*.245+.045*Math.sin(time*1.82)+pitch-lift*.18
-  rig.rotation.z=.125+.064*Math.sin(time*1.71)+x*-.104+lift*.13+scroll*.28
+  rig.rotation.y=angle+x*.39+.36+.126*Math.sin(time*1.17)-initial*1.72+scroll*4.2
+  rig.rotation.x=.289+y*.235+.063*Math.sin(time*1.82)+pitch-lift*.18
+  rig.rotation.z=.147+.05*Math.sin(time*1.71)+x*-.104+lift*.13+scroll*.28
   rig.position.set(.11*x,.032+.126*bob+lift*.74-.52*initial-.36*scroll,0)
   const scale=1-press+.034*lift-.18*scroll
   rig.scale.set(scale,scale*(1+.018*bob+.075*lift),scale)
   for(const {eye,iris,dir} of eyes){
    eye.scale.y=blink.value
-   iris.rotation.y=-dir*.168+x*.295
-   iris.rotation.x=.025+y*.36
+   iris.rotation.y=-dir*.17-.19+x*.28
+   iris.rotation.x=-.21+y*.37
   }
-  arms[0].rotation.z=.75+.16*bob+.27*wave*Math.sin(time*12)-lift*.6
-  arms[1].rotation.z=-.67+.13*Math.sin(time*2.6)+lift*.55
-  arms[0].rotation.x=.07+.21*wave;arms[1].rotation.x=.11+.23*lift
+  arms[0].rotation.z=.69+.16*bob+.27*wave*Math.sin(time*12)-lift*.6
+  arms[1].rotation.z=-.82+.13*Math.sin(time*2.6)+lift*.55
+  arms[0].rotation.x=.24+.21*wave;arms[1].rotation.x=.32+.23*lift
   legs[0].rotation.set(-.045+.15*bob-lift*.7,-.23,-.13-.18*lift)
-  legs[1].rotation.set(-.89+.2*Math.sin(time*2.15+.45)+.78*lift,.29,.28+.2*bob)
+  legs[1].rotation.set(-.63+.2*Math.sin(time*2.15+.45)+.78*lift,.29,.28+.2*bob)
   burst.visible=t<1.14
   if(burst.visible)pieces.forEach((o,i)=>{
    const theta=i*2.4+.5*t

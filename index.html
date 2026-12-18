@@ -12,12 +12,27 @@
 <script type="module" src="./app.js"></script>
 </head>
 <body>
+<div id="loading" role="status" aria-label="Loading Jonah Mong’s portfolio" hidden>
+ <div class="loader-art" aria-hidden="true">
+  <div class="loading-mark"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div>
+  <div class="loader-caption">Jonah Mong <i>Portfolio</i></div>
+  <div class="loader-line"></div>
+ </div>
+</div>
+<script data-start>
+if((!location.hash || location.hash==='#home') && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+ const splash=document.getElementById('loading')
+ splash.hidden=false
+ setTimeout(()=>splash.remove(),4500)
+}
+</script>
 <a class="skip" href="#work">Skip to work</a>
 <button id="tab" aria-controls="menu" aria-expanded="false"><span>Menu</span><svg viewBox="0 0 30 24" width="24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 0v21M5 11l10 10 10-10"/></svg></button>
 <dialog id="menu" aria-label="Navigation">
 <button class="close" aria-label="Close menu">×</button>
 <nav><a href="#home">Home</a><a href="#work">Work</a><a href="#work/kke">Client website</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
-<img src="./media/peek.webp" alt="">
+<div class="menu-kern" aria-hidden="true"><div class="menu-face"><img src="./media/peek.webp" alt=""><span class="gaze" aria-hidden="true"><span class="eye"><span></span></span><span class="eye"><span></span></span></span></div></div>
+<div class="sill" aria-hidden="true"><small>Jonah Mong &nbsp; ©2026</small><span>✳</span></div>
 </dialog>
 <main>
 <section id="home">
@@ -48,7 +63,7 @@
  <path id="ribbon" d="M-200 106 Q92 -3 440 87 T1110 92 T1800 98" stroke="#fcf1d0" fill="none" stroke-width="103"/>
  <text dy="19"><textPath href="#ribbon" startOffset="-3%">Web design ✳ Interaction ✳ Motion ✳ Illustration ✳ Photography ✳ Web design ✳ Interaction ✳ Motion ✳</textPath></text>
 </svg></div>
-<section id="about"><figure><img src="./media/me.webp" alt="Jonah Mong" loading="lazy"><figcaption>Jonah Mong &nbsp; / &nbsp; Kajang, MY</figcaption></figure>
+<section id="about"><figure><img src="./media/jonah-dec.jpg" alt="Jonah Mong in a black shirt" width="940" height="940" loading="lazy"><figcaption>Jonah Mong &nbsp; / &nbsp; Kajang, MY</figcaption></figure>
 <div><small>Behind the work</small><h2>Hi, I’m <i>Jonah.</i></h2>
 <p>I study Graphic Design &amp; Multimedia at Universiti Tunku Abdul Rahman. My favourite part of designing a website is watching someone use it for the first time.</p>
 <p>I sketch the flow in Figma, build it in the browser and try it on a phone. If a visitor has to hunt for the next step, that’s where I start again.</p>
@@ -59,7 +74,7 @@
 <footer id="contact"><small>Have a website in mind?</small><h2><a href="mailto:mongjonah1229@gmail.com">Let’s <i>talk</i> ↗</a></h2>
 <div class="email"><a href="mailto:mongjonah1229@gmail.com">mongjonah1229@gmail.com</a><button id="copy">Copy</button></div>
 <div class="social"><a href="https://www.behance.net/mongjonah" target="_blank" rel="noopener">Behance ↗</a><a href="https://www.linkedin.com/in/jonah-mong-329883391" target="_blank" rel="noopener">LinkedIn ↗</a><a href="https://github.com/Jonah0412" target="_blank" rel="noopener">GitHub ↗</a></div>
-<a href="#home" class="peek" aria-label="Back to top"><img src="./media/peek.webp" loading="lazy" alt="Kern peeking up"></a>
+<a href="#home" class="peek" aria-label="Back to top"><img src="./media/peek.webp" loading="lazy" alt="Kern peeking up"><span class="gaze" aria-hidden="true"><span class="eye"><span></span></span><span class="eye"><span></span></span></span></a>
 <div class="credit"><span>© Jonah Mong 2026</span><a href="#home">Back to top ↑</a></div>
 </footer>
 </main>
