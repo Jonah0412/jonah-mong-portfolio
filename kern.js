@@ -184,7 +184,7 @@ export function mountKern(button,home,motion,deskMode=false){
    working=!working
    button.setAttribute('aria-pressed',String(working))
    button.setAttribute('aria-label',working?'Return Kern to his peeking pose':'Wake Kern and see him work')
-   prompt.textContent=working?'Tap to hide ↘':'Tap Kern ↗'
+   prompt.textContent=working?'Tap to hide':'Tap Kern'
   }
   window.addEventListener('pointermove',e=>{
    if(!running)return

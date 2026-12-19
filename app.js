@@ -165,7 +165,7 @@ projects.forEach((p,i)=>{
  deck.append(slide);cardList.push(slide)
  const dot=document.createElement('button')
  dot.setAttribute('aria-label','Show '+p.name);dot.onclick=()=>select(i);dots.append(dot)
- index.insertAdjacentHTML('beforeend','<a href="'+path(p)+'">'+image(covers[p.id]||p.id,'')+'<small>'+num(i)+' / '+p.kind+'</small><span>'+p.name+' ↗</span></a>')
+ index.insertAdjacentHTML('beforeend','<a href="'+path(p)+'">'+image(covers[p.id]||p.id,'')+'<small>'+num(i)+' / '+p.kind+'</small><span>'+p.name+'<svg aria-hidden="true" class="mark-link" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 21 20 4M4.5 4H20v15.5"/></svg></span></a>')
 })
 function paintDeck(){
  for(let j=0;j<count;j++){
@@ -191,7 +191,7 @@ function label(i,animate=true){
   dots.children[j].setAttribute('aria-current',active)
  })
  $('#category').textContent=num(current)+' / 09    —    '+p.kind
- $('#selected').href=path(p);$('#selected').textContent=p.name+' ↗'
+ $('#selected').href=path(p);$('#selected').textContent=p.name
  if(animate&&previous!==current&&!motion.matches){
   gsap.fromTo('.controls h3,#category',{y:12,opacity:.3},{y:0,opacity:1,duration:.36,ease:'power3.out',overwrite:true,stagger:.035})
  }
@@ -277,11 +277,11 @@ function show(p){
  const i=projects.indexOf(p),next=projects[wrap(i+1)]
  document.title=p.name+' — Jonah Mong'
  detail.innerHTML='<div class="meta">'+num(i)+' / '+num(count-1)+' &nbsp; · &nbsp; '+p.kind+'</div><h2>'+p.name+'</h2><div class="lead">'+image(p.id==='kke'?'case1b8':p.id,p.name+' cover')+'<div><small>'+p.role+'</small><h3 style="margin-top:.45em">'+p.headline+'</h3><p>'+p.intro+'</p>'+
- (p.id==='kke'?'<a class="link" href="https://kkecleaningservice.com/" target="_blank" rel="noopener">Visit website ↗</a>':'')+
- '<a class="link external" href="https://www.behance.net/gallery/'+p.url+'" target="_blank" rel="noopener">Behance ↗</a></div></div>'+
+ (p.id==='kke'?'<a class="link" href="https://kkecleaningservice.com/" target="_blank" rel="noopener">Visit website<svg aria-hidden="true" class="mark-link" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 21 20 4M4.5 4H20v15.5"/></svg></a>':'')+
+ '<a class="link external" href="https://www.behance.net/gallery/'+p.url+'" target="_blank" rel="noopener">Behance<svg aria-hidden="true" class="mark-link" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 21 20 4M4.5 4H20v15.5"/></svg></a></div></div>'+
  (p.video?'<video playsinline controls preload="metadata" aria-label="'+p.name+'" poster="'+cover(p)+'" src="./assets/'+p.video+'.mp4"></video>':'')+
  p.sections.map(([name,copy,keys])=>'<div class="note"><h3>'+name+'</h3><p>'+copy+'</p></div><div class="frames">'+keys.map((key,j)=>'<button class="enlarge" aria-label="Enlarge '+name+' image '+(j+1)+'">'+image(key,p.name+' · '+name+' — '+(j+1))+'</button>').join('')+'</div>').join('')+
- '<a class="nextcase" href="'+path(next)+'"><small>Next project / '+num(wrap(i+1))+'</small>'+next.name+' ↗</a>'
+ '<a class="nextcase" href="'+path(next)+'"><small>Next project / '+num(wrap(i+1))+'</small>'+next.name+'<svg aria-hidden="true" class="mark-link" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 21 20 4M4.5 4H20v15.5"/></svg></a>'
  if(p.id==='kke')attachComparison()
  if(!project.open)project.showModal()
  progress.style.transform='scaleX(0)'
@@ -336,7 +336,7 @@ function attachComparison(){
  $('.lead').insertAdjacentHTML('afterend',
  '<section class="demo"><small>01 / Try the interaction</small><h3>Slide to compare.</h3><div class="wipe">'+
  image('after','Illustration of a clean reception area')+image('before','Illustration of the same room after renovation')+
- '<span>Before</span><span>After</span><b aria-hidden="true">↔</b><input type="range" value="50" min="0" max="100" aria-label="Compare the before and after illustrations"></div>'+
+ '<span>Before</span><span>After</span><b aria-hidden="true"><svg aria-hidden="true" class="mark-spin" width="24" height="14" viewBox="0 0 32 16" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M2 8h28M8 2 2 8l6 6m16-12 6 6-6 6"/></svg></b><input type="range" value="50" min="0" max="100" aria-label="Compare the before and after illustrations"></div>'+
  '<div class="caption">Post-renovation cleaning visualisation · Drag the divider or use the arrow keys.</div></section>')
  const slider=$('.wipe input')
  slider.oninput=()=>slider.parentElement.style.setProperty('--pos',slider.value+'%')
@@ -427,7 +427,7 @@ function enterHome(){
  gsap.fromTo(letters,{opacity:0,yPercent:80,rotateX:-74},{opacity:1,yPercent:0,rotateX:0,duration:1,stagger:.045,ease:'expo.out',clearProps:'opacity,transform'})
  gsap.from('header > *,.intro,.baseline a',{opacity:0,y:18,duration:.85,stagger:.048,ease:'power3.out',clearProps:'transform,opacity'})
  gsap.from('.annotation',{opacity:0,delay:.88,duration:.48,clearProps:'opacity'})
- const arrow=$('.annotation path')
+ const arrow=$('.annotation > svg path')
  const length=arrow.getTotalLength()
  gsap.fromTo(arrow,{strokeDasharray:length,strokeDashoffset:length},{strokeDashoffset:0,delay:1,duration:.98,ease:'power2.inOut'})
 }
@@ -491,7 +491,7 @@ const modelReady=import('./kern.js').then(({mountKern})=>{
      const show=desk.getAttribute('aria-pressed')!=='true'
      desk.setAttribute('aria-pressed',String(show))
      desk.setAttribute('aria-label',show?'Return Kern to his peeking pose':'Show Kern')
-     desk.querySelector('.prompt').textContent=show?'Tap to hide ↘':'Tap Kern ↗'
+     desk.querySelector('.prompt').textContent=show?'Tap to hide':'Tap Kern'
     }
    }
   },{rootMargin:'250px'})
@@ -500,7 +500,7 @@ const modelReady=import('./kern.js').then(({mountKern})=>{
   if(!mountKern(kern,home,motion))return
   kern.style.transform=''
   home.onpointermove=home.onpointerleave=null
-  $('.annotation em').textContent='Spin Kern ↔'
+  $('.annotation em').innerHTML='Spin Kern <svg aria-hidden="true" class="mark-spin" width="24" height="14" viewBox="0 0 32 16" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M2 8h28M8 2 2 8l6 6m16-12 6 6-6 6"/></svg>'
   $('.character').classList.add('interactive')
  }).catch(()=>{kern.classList.remove('rendered')})
 for(const [i,letter] of [...word.querySelectorAll('b')].entries()){

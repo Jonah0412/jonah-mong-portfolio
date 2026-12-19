@@ -168,7 +168,7 @@ export function setupCamera(){
   if(el.error)el.load()
   play(i)
   if(reduced.matches){el.paused?play(i):el.pause();return}
-  const shapes=[['👋','✳','✦'],['♡','♥','♡'],['✦','☕','✧'],['➜','✳','➜'],['✧','✳','✺']][i]
+  const shapes=[['👋','✷','✦'],['♡','♥','♡'],['✦','☕','✧'],['➜','✷','➜'],['✧','✷','✺']][i]
   const now=performance.now()
   if(now-last<400)return
   last=now
