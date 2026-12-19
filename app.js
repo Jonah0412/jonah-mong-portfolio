@@ -24,9 +24,6 @@ const num=i=>String(i+1).padStart(2,'0')
 const count=projects.length, wrap=n=>(n+count)%count
 const motion=matchMedia('(prefers-reduced-motion: reduce)')
 const title=document.title
-const clock=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Kuala_Lumpur'})
-function tick(){$('time').textContent=clock.format(new Date())}
-tick();setInterval(tick,15000)
 function fit(){}
 const tab=$('#tab'),menu=$('#menu'),detail=$('#detail'),project=$('#project'),kern=$('#kern')
 let pull,drag
