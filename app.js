@@ -475,7 +475,16 @@ const modelReady=import('./kern.js').then(({mountKern})=>{
   const lazyDesk=new IntersectionObserver(([e])=>{
    if(!e.isIntersecting)return
    lazyDesk.disconnect()
-   if(!mountKern(desk,$('footer'),motion,true))desk.onclick=()=>desk.classList.toggle('wink')
+   if(!mountKern(desk,$('footer'),motion,true)){
+    const full=kern.querySelector('img').cloneNode()
+    full.className='still-kern';full.alt='';desk.append(full)
+    desk.onclick=()=>{
+     const show=desk.getAttribute('aria-pressed')!=='true'
+     desk.setAttribute('aria-pressed',String(show))
+     desk.setAttribute('aria-label',show?'Return Kern to his peeking pose':'Show Kern')
+     desk.querySelector('.prompt').textContent=show?'Tap to hide ↘':'Tap Kern ↗'
+    }
+   }
   },{rootMargin:'250px'})
   lazyDesk.observe(desk)
   if(motion.matches)return

@@ -52,7 +52,7 @@ h2{font-size:clamp(55px,8.4vw,182px);font-weight:500;line-height:.95;letter-spac
 details{border-top:1px solid #01073670;font-size:clamp(16px,1.3vw,27px);padding-bottom:16px}summary{cursor:pointer;display:flex;justify-content:space-between;padding:16px 0 0;font-size:1.18em;letter-spacing:-.04em}summary::-webkit-details-marker{display:none}summary:after{content:"+"}details[open] summary{margin-bottom:12px}details[open] summary:after{content:"−"}
 footer{position:relative;background:radial-gradient(ellipse at bottom,#22396f 0%,transparent 65%);text-align:center;padding:8vw 0 0;overflow:hidden}
 footer h2{font-size:16vw;margin:2vw 0}footer h2 a:hover{color:var(--lilac)}.email,.social{display:flex;align-items:center;justify-content:center;gap:20px;margin-bottom:2.4vw}.email a{font-size:clamp(18px,2.4vw,46px);letter-spacing:-.04em}#copy{border:1px solid;padding:10px 14px;border-radius:22px}.social{gap:3vw}
-.peek{display:block;width:32%;margin:0 auto;transform:translateY(11%);transition:.5s var(--ease)}.peek:hover{transform:translateY(2%)}
+.peek{display:block;width:32%;margin:0 auto;transform:translateY(11%);transition:.5s var(--ease)}
 .credit{bottom:2vw;pointer-events:none}.credit a{pointer-events:auto}
 html:has(dialog[open]){overflow:hidden}dialog{padding:0;border:0;margin:0;max-width:none;max-height:none;width:100%;height:100%;overscroll-behavior:contain;background:var(--ink);color:var(--cream)}dialog::backdrop{background:#010736cc}
 .close{position:fixed;z-index:3;right:var(--pad);top:24px;background:var(--cream);color:var(--ink);font-size:32px}
@@ -257,7 +257,14 @@ html.lenis,html.lenis body{height:auto;scroll-behavior:auto!important}
 .peek canvas{width:130%;height:auto;position:absolute;left:-15%;bottom:-21%;pointer-events:none}
 .peek .prompt{position:absolute;top:45%;left:90%;white-space:nowrap;font:italic clamp(18px,2.2vw,35px) Georgia,serif;transform:rotate(8deg);transition:transform .4s;pointer-events:none}
 .peek[aria-pressed=true] .prompt{transform:translateY(-80%) rotate(-6deg)}
-.peek.wink .eye{transform:scaleY(.72)}
+#contact .peek{touch-action:manipulation}
+.peek .still-kern{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0}
+.peek[aria-pressed=true] .still-kern{opacity:1}
+.peek[aria-pressed=true] .resting{visibility:hidden}
+#camera-frame{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.manual #camera-frame{visibility:hidden}
+#act{transform-origin:0 0}
+#act[hidden]{display:none}
 @media(max-width:970px){.time{display:none}.edition{margin-right:auto}}
 @media(max-width:700px){.topar{font-size:10px;margin-left:auto}.edition{display:none}#contact .peek{width:min(63vw,320px);margin-top:7vw}.peek .prompt{top:4%;left:74%;font-size:16px}#menu nav a{font-size:min(11.4vw,8.4svh)}}
 @media(max-aspect-ratio:1/1){

@@ -97,18 +97,85 @@ export function makeTracker(images){
   // Refit using all inliers, with a minimum spatial footprint to reject repeated motifs.
   let x=0,y=0,u=0,v=0,n=best.length
   for(const p of best){x+=p.x/n;y+=p.y/n;u+=p.u/n;v+=p.v/n}
-  let ax=0,bx=0,d=0
+  let ax=0,bx=0,d=0,xx=0,xy=0,yy=0,ux=0,uy=0,vx=0,vy=0
   for(const p of best){
    const dx=p.x-x,dy=p.y-y
+   xx+=dx*dx;xy+=dx*dy;yy+=dy*dy
+   ux+=dx*(p.u-u);uy+=dy*(p.u-u);vx+=dx*(p.v-v);vy+=dy*(p.v-v)
    d+=dx*dx+dy*dy;ax+=dx*(p.u-u)+dy*(p.v-v);bx+=dx*(p.v-v)-dy*(p.u-u)
   }
   if(d/n<.007)return null
   const a=ax/d,b=bx/d
-  return {id:best[0].id,n,x:u-a*x+b*y,y:v-b*x-a*y,h:Math.hypot(a,b),a:Math.atan2(b,a)}
+  const id=best[0].id,det=xx*yy-xy*xy
+  let affine=null
+  if(n>=8&&det>.025*d*d){
+   const A=(ux*yy-uy*xy)/det,B=(vx*yy-vy*xy)/det,C=(uy*xx-ux*xy)/det,D=(vy*xx-vx*xy)/det
+   const offset=targets[id].cy-y
+   affine=[u-A*x+C*offset,v-B*x+D*offset,A,B,C,D]
+  }
+  return {id,n,affine,x:u-a*x+b*y,y:v-b*x-a*y,h:Math.hypot(a,b),a:Math.atan2(b,a)}
  }
- return frame=>{
+ // Match the actual animated panel, since a few matches on the QR or the
+ // lettering alone cannot establish where the top of a tilted print is.
+ const targets=images.map(({w,h,data},i)=>{
+  const width=i<2 ? .54:w/h,height=[.492,.517,1,1,1][i],cy=[-.19,-.178,0,0,0][i]
+  const samples=[]
+  for(let j=0;j<26;j++)for(let k=0;k<24;k++){
+   const x=((k+.5)/24-.5)*width,y=((j+.5)/26-.5)*height
+   const u=Math.round(w/2+x*h),v=Math.round((cy+y+.5)*h)
+   let value=0
+   for(let dy=-2;dy<=2;dy+=2)for(let dx=-2;dx<=2;dx+=2)value+=data[(v+dy)*w+u+dx]
+   samples.push(x,y,value/9)
+  }
+  return {width,height,cy,samples:new Float32Array(samples)}
+ })
+ return (frame,previous=null)=>{
+  const {w,h,data}=frame
+  function fit(id,m,prior){
+   const {width,height,samples}=targets[id]
+   function score(){
+    const [cx,cy,a,b,c,d]=m
+    let sr=0,si=0,srr=0,sii=0,sri=0,n=0
+    for(let i=0;i<samples.length;i+=3){
+     const x=samples[i],y=samples[i+1]
+     const u=cx+a*x+c*y,v=cy+b*x+d*y
+     if(u<1||v<1||u>=w-2||v>=h-2)continue
+     const k=(u|0)+w*(v|0),rx=u-(u|0),ry=v-(v|0)
+     const t=samples[i+2],z=(data[k]*(1-rx)+rx*data[k+1])*(1-ry)+(data[k+w]*(1-rx)+rx*data[k+w+1])*ry
+     n++;sr+=t;si+=z;srr+=t*t;sii+=z*z;sri+=t*z
+    }
+    if(n<.87*samples.length/3||sii-si*si/n<80*n)return -1
+    return (sri-sr*si/n)/Math.sqrt(Math.max(1,(srr-sr*sr/n)*(sii-si*si/n)))
+   }
+   let best=score()
+   if(best<(prior ? .38:(id<2 ? .23:.09)))return null
+   const size=Math.hypot(m[2],m[3])
+   for(const step of [.032,.016,.008,.004,.002]){
+    for(let j=0;j<6;j++){
+     const orig=m[j],delta=size*step*(j<2?1:2.2)
+     m[j]=orig+delta
+     const hi=score()
+     m[j]=orig-delta
+     const lo=score()
+     m[j]=orig+(hi>best&&hi>lo?delta:lo>best?-delta:0)
+     best=Math.max(best,hi,lo)
+    }
+   }
+   const [cx,cy,a,b,c,d]=m,sx=Math.hypot(a,b),sy=Math.hypot(c,d)
+   if(best<(prior ? .73:(id<2 ? .59:.39))||sx/sy<.68||sx/sy>1.48||a*d-b*c<.86*sx*sy||sx<94||sy<94)return null
+   return {id,m,width,height,confidence:best}
+  }
+  if(previous?.m){
+   const tracked=fit(previous.id,previous.m.slice(),true)
+   if(tracked)return {...tracked,n:previous.n,x:tracked.m[0],y:tracked.m[1],h:Math.hypot(tracked.m[2],tracked.m[3]),a:Math.atan2(tracked.m[3],tracked.m[2])}
+  }
   const groups=images.map(()=>[])
   for(const p of features(frame,265)){const m=match(p);if(m)groups[m.id].push(m)}
-  return groups.map(solve).filter(Boolean).sort((a,b)=>b.n-a.n)[0]||null
+  for(const hit of groups.map(solve).filter(Boolean).sort((a,b)=>b.n-a.n)){
+   const a=hit.h*Math.cos(hit.a),b=hit.h*Math.sin(hit.a),dy=targets[hit.id].cy
+   const panel=(hit.affine&&fit(hit.id,hit.affine,false))||fit(hit.id,[hit.x-b*dy,hit.y+a*dy,a,b,-b,a],false)
+   if(panel)return {...hit,...panel}
+  }
+  return null
  }
 }

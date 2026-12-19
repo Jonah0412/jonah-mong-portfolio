@@ -8,7 +8,7 @@ export function setupCamera(){
  const movie=i=>window.offlineArt?.['./prints/'+i+'.mp4']||'./prints/'+i+'.mp4'
  const reduced=matchMedia('(prefers-reduced-motion:reduce)')
  $('.fan').innerHTML=[2,4,3,1,0].map(i=>'<img loading="lazy" src="'+print(i)+'" alt="">').join('')
- let running=false,stream,request=0,cam='environment',detect=null,preparing,clock,last=0,selected=-1,locked=false,pose,miss=0,prev=-1,seen=0,inPage=false,clips=[],wake
+ let running=false,stream,request=0,cam='environment',detect=null,preparing,clock,last=0,selected=-1,locked=false,pose,miss=0,inPage=false,clips=[],wake
  const choices=titles.map((title,i)=>{
   const b=document.createElement('button')
   b.innerHTML='<img src="'+print(i)+'" alt=""><span>'+labels[i]+'</span>'
@@ -16,6 +16,12 @@ export function setupCamera(){
   $('#prints').append(b)
   return b
  })
+ // Present the exact frame we measured. A separate live feed can advance
+ // several frames while a moving postcard is being matched.
+ const frame=document.createElement('canvas')
+ frame.id='camera-frame';frame.hidden=true;frame.setAttribute('aria-hidden','true')
+ lens.after(frame)
+ const view=frame.getContext('2d',{alpha:false})
  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true})
  function capture(source,w,h){
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
@@ -49,6 +55,8 @@ export function setupCamera(){
  function display(i){
   if(i===selected)return
   if(selected>=0)clip(selected).pause()
+  surface.getAnimations().forEach(a=>a.cancel())
+  $('#surprise').replaceChildren()
   selected=i
   choices.forEach((e,j)=>e.setAttribute('aria-pressed',String(i===j)))
   act.hidden=i<0;box.classList.toggle('found',i>=0)
@@ -70,44 +78,58 @@ export function setupCamera(){
   position(innerWidth*.5,(top+bottom)/2,h*ratio,h,0)
  }
  function preview(i){
-  locked=true;box.classList.add('manual');flip.hidden=true
+  locked=true;frame.hidden=true;box.classList.add('manual');flip.hidden=true
   controls.hidden=false;panel.hidden=true;auto.textContent=running?'Scan':'Camera'
   display(i);manualSize();play(i)
  }
  function reset(){
-  locked=false;pose=null;miss=0;prev=-1;seen=0
+  locked=false;pose=null;miss=0
   display(-1);box.classList.remove('manual')
   flip.hidden=!running;auto.textContent='Rescan'
   status.textContent='Fit one whole print in the frame'
  }
  function track(){
   if(!running)return
-  clock=setTimeout(track,90)
+  if(lens.requestVideoFrameCallback)clock=lens.requestVideoFrameCallback(track)
+  else clock=setTimeout(track,34)
   if(document.hidden||locked||!detect||lens.readyState<2||!lens.videoWidth)return
   const vw=lens.videoWidth,vh=lens.videoHeight,r=510/Math.max(vw,vh)
   const w=Math.round(vw*r),h=Math.round(vh*r)
-  const hit=detect(capture(lens,w,h))
-  if(!hit||hit.n<6){
-   if(++miss>6){display(-1);pose=null;seen=0}
+  if(frame.width!==vw||frame.height!==vh){frame.width=vw;frame.height=vh;pose=null}
+  view.drawImage(lens,0,0,vw,vh)
+  frame.hidden=false
+  const hit=detect(capture(frame,w,h),pose)
+  const sw=stage.clientWidth,sh=stage.clientHeight,f=Math.max(sw/w,sh/h)
+  if(!hit||hit.n<6||!inFrame(hit,sw/f,sh/f,w,h)){
+   // Never leave artwork floating on a frame where it was not verified.
+   act.hidden=true;pose=null
+   if(++miss>=3)display(-1)
    return
   }
-  seen=prev===hit.id?seen+1:1;prev=hit.id
-  if(seen<2&&hit.n<17)return
-  miss=0
-  if(!pose||selected!==hit.id)pose=hit
-  else{
-   for(const k of ['x','y','h'])pose[k]+=(hit[k]-pose[k])*.57
-   pose.a+=Math.atan2(Math.sin(hit.a-pose.a),Math.cos(hit.a-pose.a))*.58
-  }
+  miss=0;pose=hit
   display(hit.id)
-  const sw=stage.clientWidth,sh=stage.clientHeight,f=Math.max(sw/w,sh/h)
-  const hh=f*pose.h,angle=pose.a
-  const shift=hh*[-.19,-.178,0,0,0][selected]
-  position(sw/2+f*(pose.x-w/2)-Math.sin(angle)*shift,sh/2+f*(pose.y-h/2)+Math.cos(angle)*shift,
-    hh*(selected<2?.54:.714),hh*[.492,.517,1,1,1][selected],angle)
+  act.hidden=false
+  const [cx,cy,a,b,c,d]=hit.m
+  const px=sw/2+f*(cx-w/2-(a*hit.width+c*hit.height)/2)
+  const py=sh/2+f*(cy-h/2-(b*hit.width+d*hit.height)/2)
+  const scale=f/600
+  act.style.width=600*hit.width+'px';act.style.height=600*hit.height+'px'
+  act.style.transform='matrix('+[a*scale,b*scale,c*scale,d*scale,px,py].join(',')+')'
+ }
+ function inFrame(hit,sw,sh,w,h){
+  const [x,y,a,b,c,d]=hit.m
+  const width=Math.abs(a)*hit.width+Math.abs(c)*hit.height
+  const height=Math.abs(b)*hit.width+Math.abs(d)*hit.height
+  // The camera is cropped to cover the screen. Allow a small amount of
+  // bleed for the corners of tilted sticker sheets in landscape mode.
+  const edge=hit.id<2 ? .41:.358
+  return Math.abs(x-w/2)+width*edge<sw/2&&Math.abs(y-h/2)+height*edge<sh/2
  }
  function stop(){
-  ++request;running=false;clearTimeout(clock)
+  ++request;running=false;frame.hidden=true
+  if(lens.cancelVideoFrameCallback)lens.cancelVideoFrameCallback(clock)
+  else clearTimeout(clock)
+  view.clearRect(0,0,frame.width,frame.height)
   stream?.getTracks().forEach(t=>t.stop());stream=null;lens.srcObject=null
   wake?.release().catch(()=>{});wake=null
  }
@@ -147,7 +169,7 @@ export function setupCamera(){
   if(now-last<400)return
   last=now
   const transforms=['rotate(-6deg) translateY(-3%)','scale(.79,1.13)','translateY(-6%) rotate(4deg)','translateX(-9%) rotate(-3deg)','rotate(8deg) scale(1.08)']
-  surface.animate([{transform:'none'},{transform:transforms[i],offset:.33},{transform:'none'}],{duration:580,easing:'ease-in-out'})
+  if(locked)surface.animate([{transform:'none'},{transform:transforms[i],offset:.33},{transform:'none'}],{duration:580,easing:'ease-in-out'})
   const fx=$('#surprise')
   fx.replaceChildren()
   for(let j=0;j<7;j++){
@@ -177,7 +199,7 @@ export function setupCamera(){
  window.addEventListener('hashchange',()=>{if(location.hash==='#scan')open();else if(box.open)shut()})
  window.addEventListener('pagehide',()=>{if(box.open)shut()})
  window.addEventListener('pageshow',()=>{if(location.hash==='#scan')open()})
- window.addEventListener('resize',manualSize)
+ window.addEventListener('resize',()=>{if(locked)manualSize();else if(running){act.hidden=true;pose=null}})
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&running){keepAwake();lens.play().catch(()=>{})}})
  if(location.hash==='#scan')open()
 }

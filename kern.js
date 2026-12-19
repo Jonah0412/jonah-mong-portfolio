@@ -165,10 +165,8 @@ export function mountKern(button,home,motion,deskMode=false){
  let grab=null,turn=0,vy=0,angle=0,pitch=0,lift=0,action=-10,nextBlink=2.4,blinkAt=-3,scroll=0,press=0
  let px=0,py=0,spinCount=0
  // Reuse the same character geometry and materials for the footer.
- let desk=null,working=false,changed=-12,thrown=-12,pose=0,from=0,hovered=false
- const grin=deskMode ? mesh(body,new TorusGeometry(.19,.045,12,32,Math.PI),cream,0,-.64,1.11) : null
+ let desk=null,working=false,changed=-12,pose=0,from=0
  if(deskMode){
-  grin.rotation.z=Math.PI
   desk=group(scene)
   const silver=paint([.67,.7,.85]),edge=paint([.13,.16,.27])
   const part=(obj,w,h,d,r,mat,x,y,z)=>mesh(obj,new RoundedBoxGeometry(w,h,d,3,r),mat,x,y,z)
@@ -180,23 +178,13 @@ export function mountKern(button,home,motion,deskMode=false){
   part(lid,2.12,1.2,.022,.011,edge,0,.71,-.065)
   for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)if((i+j)%2===0)part(lid,.103,.103,.018,.008,edge,i*.105,.72+j*.105,.065)
   const prompt=button.querySelector('.prompt')
-  function toggleDesk(to){
-   if(to===working||(!motion.matches&&time-thrown<1.25))return
-   from=pose;changed=time;working=to
-   if(!to)thrown=time
-   button.setAttribute('aria-pressed',String(to))
-   button.setAttribute('aria-label',to?'Toss the laptop and hide Kern':'Wake Kern and see him work')
-   prompt.textContent=to?'Clock out ↗':'Tap Kern ↗'
-  }
-  button.addEventListener('pointerenter',e=>{
-   if(e.pointerType==='mouse'&&!motion.matches&&!working){
-    hovered=true;toggleDesk(true)
-   }
-  })
-  button.addEventListener('pointerleave',()=>{hovered=false})
   button.onclick=()=>{
-   if(hovered&&time-changed<.21)return
-   toggleDesk(!working)
+   from=pose
+   changed=time
+   working=!working
+   button.setAttribute('aria-pressed',String(working))
+   button.setAttribute('aria-label',working?'Return Kern to his peeking pose':'Wake Kern and see him work')
+   prompt.textContent=working?'Tap to hide ↘':'Tap Kern ↗'
   }
   window.addEventListener('pointermove',e=>{
    if(!running)return
@@ -206,39 +194,34 @@ export function mountKern(button,home,motion,deskMode=false){
   },{passive:true})
  }
  function office(){
-  const toss=time-thrown,elapsed=time-changed
-  const ff=clamp((elapsed-(working?0:.44))/.86,0,1)
-  const f=ff*ff*(3-2*ff)
+  const t=clamp((time-changed)/(working ? .62:.48),0,1)
+  const f=t*t*(3-2*t)
   pose=motion.matches?Number(working):from+(Number(working)-from)*f
-  const arc=motion.matches?0:Math.sin(ff*Math.PI)**2
-  const typing=.5+.5*Math.sin(time*13),fling=motion.matches?0:clamp(toss/.85,0,1)
-  const up=working?0:Math.sin(Math.PI*fling)
+  const typing=Math.sin(time*13)*pose
   const idle=Math.sin(time*1.88)
-  const zoom=1.38-.485*pose
-  rig.scale.set(zoom,zoom*(1+.013*idle-.05*arc),zoom)
-  rig.position.set(-.49*pose,-3.05+2.35*pose+.046*idle+.28*arc,0)
-  rig.rotation.set(.055+.093*pose+.032*idle,.105*pose+.09*x,-.026+.054*idle+.11*up)
-  const focus=working&&Math.sin(time*1.7)<.78
+  const zoom=1.38-.424*pose
+  rig.scale.set(zoom,zoom*(1+.011*idle),zoom)
+  rig.position.set(0,-3.05+2.41*pose+.034*idle,0)
+  rig.rotation.set(.055+.086*pose+.015*idle,.07*x*(1-pose),(-.026+.045*idle)*(1-pose))
   for(const {dir,eye,iris} of eyes){
-   eye.scale.y=blink.value*(1-.22*Number(focus)+.095*up)
-   iris.rotation.y=-.14*dir+(focus ? .24:.48*x)+.47*up
-   iris.rotation.x=(focus ? .36:y*.51-.15)-.34*up
+   eye.scale.y=blink.value
+   iris.rotation.y=-.14*dir+.48*x*(1-.67*pose)
+   iris.rotation.x=(y*.51-.15)*(1-pose)+.31*pose
   }
-  grin.scale.set(1+.2*idle,focus ? .4:1,1)
   legs[0].rotation.set(-.13,-.32,-.25)
-  legs[1].rotation.set(-.28,.18,.24)
+  legs[1].rotation.set(-.23,.28,.25)
   for(let i=0;i<2;i++){
    const arm=arms[i],side=i?1:-1
    arm.rotation.order='ZXY'
-   arm.rotation.set(.62+pose*1.32+up*.35+pose*(i?typing:1-typing)*.18,side*(.32-.69*pose)+.68*pose,side*(-1.94+2.01*pose)-up*1.35)
-   arm.position.set(side*(1.21-.33*pose),-.28-.33*pose,.65+.38*pose)
+   arm.rotation.set(.62+1.63*pose+.075*side*typing,side*(.32-.4*pose),side*(-1.94+1.42*pose))
+   arm.position.set(side*(1.21+.08*pose),-.28-.39*pose,.65+.13*pose)
+   arm.scale.y=1+.29*pose
   }
-  desk.visible=working||fling<1
-  const t=working?0:fling
-  desk.position.set(.61+4.8*t,-1.82-(1-pose)*3+10*t-9*t*t,1.58-.77*t)
-  desk.scale.setScalar(.79)
-  desk.rotation.set(-.05+5*t,-.25+3*t,-.06-4*t)
-  if(motion.matches)desk.visible=working
+  // The keyboard and Kern lower together, including when a tap reverses the motion.
+  desk.visible=pose>.015
+  desk.position.set(0,-1.99-4.2*(1-pose),1.64)
+  desk.scale.setScalar(.745)
+  desk.rotation.set(-.07,0,0)
   burst.visible=false
  }
 
