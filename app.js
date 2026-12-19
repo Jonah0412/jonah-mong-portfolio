@@ -219,7 +219,7 @@ deck.onpointerdown=e=>{
  if(e.button!==0||swipe)return
  block=false;clearTimeout(wheelTimer)
  gsap.killTweensOf(rail,'position')
- swipe={id:e.pointerId,x:e.clientX,last:e.clientX,t:e.timeStamp,base:rail.position,v:0,width:cardList[0].offsetWidth}
+ swipe={id:e.pointerId,x:e.clientX,last:e.clientX,y:e.clientY,t:e.timeStamp,base:rail.position,v:0,width:cardList[0].offsetWidth}
 }
 function trackRail(n){
  rail.position=n;paintDeck()
@@ -229,7 +229,11 @@ function trackRail(n){
 deck.onpointermove=e=>{
  if(!swipe||e.pointerId!==swipe.id)return
  const dx=e.clientX-swipe.x
- if(Math.abs(dx)<6&&!block)return
+ if(!block){
+  const dy=Math.abs(e.clientY-swipe.y)
+  if(dy>8&&dy>Math.abs(dx)){swipe=null;select(current);return}
+  if(Math.abs(dx)<8)return
+ }
  if(!block){block=true;deck.setPointerCapture(e.pointerId);deck.classList.add('grabbing')}
  const v=(swipe.last-e.clientX)/Math.max(8,e.timeStamp-swipe.t)
  swipe.v=.57*v+.43*swipe.v
@@ -238,6 +242,9 @@ deck.onpointermove=e=>{
 }
 function settle(e){
  if(!swipe||e.pointerId!==swipe.id)return
+ if(!block||e.type==='pointercancel'){
+  swipe=null;block=false;deck.classList.remove('grabbing');select(current);return
+ }
  const step=swipe.x-swipe.last
  const fling=e.timeStamp-swipe.t<100?Math.max(-1.35,Math.min(1.35,swipe.v*180/swipe.width)):0
  let target=Math.round(rail.position+fling)
@@ -246,7 +253,9 @@ function settle(e){
  swipe=null;deck.classList.remove('grabbing');select(target%count)
  if(block)setTimeout(()=>{if(!swipe)block=false},90)
 }
-deck.onpointerup=deck.onpointercancel=deck.onlostpointercapture=settle
+deck.onpointerup=deck.onpointercancel=settle
+// A touch swipe transfers capture from the child link to its parent.
+deck.onlostpointercapture=e=>{if(e.target===deck)settle(e)}
 window.addEventListener('pointerup',settle)
 deck.addEventListener('wheel',e=>{
  if(e.ctrlKey||swipe||Math.abs(e.deltaX)<=Math.abs(e.deltaY)*1.45)return
@@ -417,7 +426,7 @@ function enterHome(){
  fit()
  gsap.fromTo(letters,{opacity:0,yPercent:80,rotateX:-74},{opacity:1,yPercent:0,rotateX:0,duration:1,stagger:.045,ease:'expo.out',clearProps:'opacity,transform'})
  gsap.from('header > *,.intro,.baseline a',{opacity:0,y:18,duration:.85,stagger:.048,ease:'power3.out',clearProps:'transform,opacity'})
- gsap.from('.annotation',{opacity:0,delay:.88,duration:.48})
+ gsap.from('.annotation',{opacity:0,delay:.88,duration:.48,clearProps:'opacity'})
  const arrow=$('.annotation path')
  const length=arrow.getTotalLength()
  gsap.fromTo(arrow,{strokeDasharray:length,strokeDashoffset:length},{strokeDashoffset:0,delay:1,duration:.98,ease:'power2.inOut'})
@@ -502,7 +511,7 @@ for(const [i,letter] of [...word.querySelectorAll('b')].entries()){
   const poses=[{rotation:-13,yPercent:-17},{rotateY:180,yPercent:-9},{scaleY:1.24,yPercent:-6},{rotation:15,scale:1.14},{scaleX:1.15,scaleY:.78},{rotation:-9,scale:1.16},{rotation:140,yPercent:-11},{rotationX:48,yPercent:-12},{rotation:18,yPercent:-14}]
   gsap.timeline().to(glyph,{...poses[i],duration:.3,ease:'power2.out'}).to(glyph,{scaleX:1,scaleY:1,rotationX:0,rotationY:0,rotation:0,yPercent:0,duration:1.05,ease:'elastic.out(1,.4)',clearProps:'transform'})
  }
- letter.onpointerenter=play
+ letter.onpointerenter=e=>{if(e.pointerType==='mouse')play()}
  letter.onpointerdown=play
 }
 

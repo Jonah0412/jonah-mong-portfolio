@@ -73,9 +73,11 @@ export function setupCamera(){
  function manualSize(){
   if(!locked||selected<0)return
   const ratio=[1.10,1.05,.714,.714,.714][selected]
-  const top=$('.cam-top').getBoundingClientRect().bottom+9,bottom=controls.getBoundingClientRect().top-8
-  const h=Math.min((bottom-top)*.98,innerWidth*.87/ratio)
-  position(innerWidth*.5,(top+bottom)/2,h*ratio,h,0)
+  const area=stage.getBoundingClientRect()
+  const top=$('.cam-top').getBoundingClientRect().bottom-area.top+8
+  const bottom=$('.cam-label').getBoundingClientRect().top-area.top-10
+  const h=Math.max(1,Math.min((bottom-top)*.98,area.width*.87/ratio))
+  position(area.width*.5,(top+bottom)/2,h*ratio,h,0)
  }
  function preview(i){
   locked=true;frame.hidden=true;box.classList.add('manual');flip.hidden=true
@@ -95,8 +97,10 @@ export function setupCamera(){
   if(document.hidden||locked||!detect||lens.readyState<2||!lens.videoWidth)return
   const vw=lens.videoWidth,vh=lens.videoHeight,r=510/Math.max(vw,vh)
   const w=Math.round(vw*r),h=Math.round(vh*r)
-  if(frame.width!==vw||frame.height!==vh){frame.width=vw;frame.height=vh;pose=null}
-  view.drawImage(lens,0,0,vw,vh)
+  const factor=Math.min(1,1280/Math.max(vw,vh))
+  const fw=Math.round(vw*factor),fh=Math.round(vh*factor)
+  if(frame.width!==fw||frame.height!==fh){frame.width=fw;frame.height=fh;pose=null}
+  view.drawImage(lens,0,0,fw,fh)
   frame.hidden=false
   const hit=detect(capture(frame,w,h),pose)
   const sw=stage.clientWidth,sh=stage.clientHeight,f=Math.max(sw/w,sh/h)
@@ -199,7 +203,16 @@ export function setupCamera(){
  window.addEventListener('hashchange',()=>{if(location.hash==='#scan')open();else if(box.open)shut()})
  window.addEventListener('pagehide',()=>{if(box.open)shut()})
  window.addEventListener('pageshow',()=>{if(location.hash==='#scan')open()})
- window.addEventListener('resize',()=>{if(locked)manualSize();else if(running){act.hidden=true;pose=null}})
+ function resizeView(){
+  if(!box.open)return
+  if(locked)manualSize()
+  else if(running){act.hidden=true;pose=null}
+ }
+ window.addEventListener('resize',resizeView)
+ if(window.ResizeObserver){
+  const watch=new ResizeObserver(resizeView)
+  watch.observe(stage);watch.observe(controls)
+ }
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&running){keepAwake();lens.play().catch(()=>{})}})
  if(location.hash==='#scan')open()
 }

@@ -347,3 +347,135 @@ html.lenis,html.lenis body{height:auto;scroll-behavior:auto!important}
 #act[data-art="1"] video{object-fit:cover}
 #contact .peek:before{content:"";position:absolute;bottom:7%;height:12%;width:85%;left:7%;opacity:0;transition:opacity .5s;background:radial-gradient(ellipse,#020525b8,transparent 68%)}
 #contact .peek[aria-pressed="true"]:before{opacity:1}
+
+/* Keep each printed letter in its own box. The face stays at its native ratio. */
+#home h1 span b{min-width:0;display:block;position:relative}
+#home h1 b svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.brand{flex:none}
+.brand img{object-fit:contain;flex:none;display:block}
+
+/* Tablet and split-screen layouts */
+@media (min-width:701px) and (max-width:1366px) and (min-height:541px),
+       (min-width:600px) and (max-width:700px) and (min-height:800px){
+ :root{-webkit-text-size-adjust:100%}
+ #home{height:100svh}
+ header{height:clamp(78px,9.4svh,94px);gap:clamp(15px,2.2vw,30px)}
+ header a,.social a,.credit a,.email a{display:inline-flex;align-items:center;min-height:44px}
+ header a{white-space:nowrap}
+ header .brand{--mark:clamp(54px,min(7.6vw,7.7svh),72px);width:var(--mark);height:var(--mark);isolation:isolate;position:relative}
+ header .brand img{width:100%;height:auto;box-shadow:0 0 0 1.5px #fcf1d0c9,0 5px 14px #0005;border-radius:23%}
+ header .brand:active img{transform:scale(.94,.85)}
+ #home .character #kern,#deck{touch-action:pan-y pinch-zoom}
+ #home h1{top:max(98px,13.6svh);height:min(11.4vw,21svh)}
+ #home h1 span{pointer-events:auto;min-width:0}
+ #home h1 span b{touch-action:manipulation}
+ #home .character{top:60%;width:min(42vw,54svh)}
+ #home .intro{line-height:1.04}
+ .workhead{min-height:50px}
+ #work{padding-top:max(82px,6vw)}
+ #work .controls button,.close,#switchcam,#auto,#manual,#copy,#mode{min-height:46px;min-width:46px}
+ #dots button{width:44px;height:44px;padding:0;display:grid;place-items:center}
+ #dots button:before{height:9px;width:9px}
+ #dots button[aria-current=true]:before{width:30px}
+ #about,#camera{padding-top:max(86px,7vw)}
+ #about summary{min-height:48px;gap:10px}
+ #about details{padding-bottom:6px}
+ .highlight h2,.maintenance h2{font-size:6.1vw;line-height:1.01}
+ .highlight h2 i,.maintenance h2 i{white-space:nowrap}
+ #detail .lead,.highlight,.maintenance{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #detail .note>*{min-width:0;overflow-wrap:anywhere}
+ #detail .lead>div,#camera>div,.highlight>div,.maintenance>div,#about>div{min-width:0}
+ #detail .link{padding-inline:18px}
+ #detail{padding-top:max(50px,5vw)}
+ #menu nav a{line-height:1.03}
+ #menu .close,#project .close,#viewer .close{width:50px;height:50px}
+ #menu .sill{padding-bottom:env(safe-area-inset-bottom)}
+ #tab.away:not(:focus-visible){transform:translateY(-23px)}
+ #tab.away:not(:focus-visible) span{opacity:0}
+ #tab.away:not(:focus-visible) svg{transform:translateY(1px)}
+ #contact{min-height:100svh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:clamp(52px,9svh,126px)}
+ #contact>*{flex:none}
+ #contact h2{font-size:min(16.8vw,22svh);margin:2.6svh 0 3.6svh}
+ #contact .email{margin:0;gap:18px}
+ #contact .email a{font-size:clamp(23px,3vw,36px)}
+ #contact .social{margin:1svh 0 0;gap:4vw;font-size:clamp(13px,1.45vw,17px)}
+ #contact .peek{width:min(55vw,51svh,560px);margin:auto auto 0}
+ #contact .prompt{font-size:clamp(21px,2.8vw,36px);top:30%;left:88%;pointer-events:auto;display:flex;align-items:center;min-height:48px}
+ #contact .credit{z-index:1;bottom:max(1.4svh,env(safe-area-inset-bottom));font-size:clamp(11px,1.25vw,15px)}
+ #scanner,#menu,#viewer,#project{height:100dvh;max-height:100dvh}
+ #scanner .close{width:48px;height:48px}
+ #prints button{font-size:14px;touch-action:manipulation}
+ .cam-label{font-size:16px}
+ #manual,#startcam{font-size:16px}
+}
+@media (min-width:701px) and (max-width:1100px){
+ .time{display:none}.edition{margin-right:auto}
+ #work .slide{width:min(57vw,70svh)}
+ #deck{height:min(44.5vw,54.6svh)}
+ .controls{width:80%;margin-top:4vw}
+ #index{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:5vw}
+ #camera{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:5vw}
+}
+@media (min-width:701px) and (max-width:900px){
+ #home .topar{margin-left:auto}
+ header .edition{display:none}
+}
+@media (min-width:600px) and (max-width:1366px) and (orientation:portrait){
+ #home h1{top:max(98px,11.9svh);width:min(83vw,52svh);height:auto;flex-direction:column}
+ #home .character{width:min(68vw,39svh);top:57.5%}
+ #home .intro{top:74%;font-size:clamp(20px,3.35vw,32px)}
+ #home .annotation{right:5%;top:78%;font-size:clamp(22px,3.6vw,34px)}
+ #home .baseline{bottom:max(3.5svh,env(safe-area-inset-bottom))}
+ #home .baseline b{height:50px}
+ #menu nav a{font-size:min(10.7vw,8.7svh)}
+ #menu nav{padding-top:4svh}
+ #contact{padding-top:12svh}
+ #contact h2{font-size:17.8vw;margin:4svh 0 5svh}
+ #contact .email a{font-size:clamp(23px,3.7vw,38px)}
+ #contact .social{margin-top:2svh;font-size:clamp(13px,1.8vw,19px)}
+ #contact .peek{width:min(61vw,51svh,640px)}
+ #contact .prompt{left:84%;top:27%}
+ #contact .credit{bottom:max(3.8svh,env(safe-area-inset-bottom));inset-inline:4.2vw;font-size:clamp(11px,1.45vw,15px)}
+ #contact .credit span{max-width:15vw;text-align:left;line-height:1.35}
+ #contact .credit a{max-width:16vw;justify-content:flex-end}
+ #camera{padding-block:10vw}
+ #work{padding-block:max(82px,9vw) 9vw}
+ #scanner .finder{top:44%;width:min(62vw,40svh)}
+}
+@media (min-width:701px) and (max-width:1366px) and (min-height:541px) and (orientation:landscape){
+ #menu nav a{font-size:min(7.6vw,11.6svh)}
+ #contact{padding-top:8.5svh}
+ #contact .peek{width:min(43vw,48svh)}
+ #contact h2{margin:1.8svh 0 2.7svh;font-size:min(16vw,20svh)}
+ #home .annotation{right:5%;font-size:clamp(22px,2.65vw,34px)}
+ #home .intro{font-size:clamp(21px,2.5vw,32px)}
+ #home h1{width:min(92vw,160svh)}
+ #scanner{--rail:clamp(100px,11vw,142px)}
+ #scanner:has(.cam-controls:not([hidden])) #cam-stage{width:calc(100% - var(--rail))}
+ #scanner .cam-top{padding:16px 22px;gap:16px;pointer-events:none;z-index:2}
+ #scanner .cam-top button{pointer-events:auto}
+ #scanner .cam-controls{inset:0;padding:0;display:block;background:none}
+ #scanner #prints{position:absolute;inset:0 0 0 auto;width:var(--rail);background:var(--ink);flex-direction:column;align-items:center;gap:0;padding:78px 0 max(12px,env(safe-area-inset-bottom))}
+ #scanner #prints button{flex:1;min-height:0;width:100%;align-content:center;gap:4px}
+ #scanner #prints img{height:min(11.3svh,95px)}
+ #scanner .cam-label{position:absolute;inset:auto var(--rail) 0 0;padding:16px 8px max(14px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#01073699)}
+ #scanner .cam-top .close{margin-left:calc(var(--rail)/2 - 30px);margin-right:calc(var(--rail)/2 - 46px)}
+ #scanner .finder{top:50%;width:min(44vw,44svh)}
+}
+@media (min-width:701px) and (max-width:1366px) and (min-height:541px) and (max-height:650px) and (orientation:landscape){
+ #home h1{width:min(91vw,149svh);top:90px}
+ #home .character{top:62.5%;width:min(41vw,51svh)}
+ #contact{padding-top:7svh}
+ #contact .peek{width:45svh}
+}
+@media (min-width:600px) and (max-width:700px) and (orientation:portrait){
+ #contact .credit{font-size:10px}
+ .highlight h2,.maintenance h2{font-size:11vw}
+ #detail .lead,.highlight,.maintenance{grid-template-columns:1fr}
+}
+@media (any-pointer:coarse){
+ #home #kern{touch-action:pan-y pinch-zoom}
+ #menu nav a:hover{font-style:normal}
+ #home .character,#deck,.peek{-webkit-touch-callout:none}
+ #tab:hover{transform:none}
+}
