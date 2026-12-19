@@ -27,12 +27,7 @@ const title=document.title
 const clock=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Kuala_Lumpur'})
 function tick(){$('time').textContent=clock.format(new Date())}
 tick();setInterval(tick,15000)
-function fit(){
- const h=$('h1')
- h.style.setProperty('--fit',document.documentElement.clientWidth*.933/h.offsetWidth)
-}
-fit();addEventListener('resize',fit);document.fonts.ready.then(fit)
-
+function fit(){}
 const tab=$('#tab'),menu=$('#menu'),detail=$('#detail'),project=$('#project'),kern=$('#kern')
 let pull,drag
 function openMenu(){displayMenu()}
@@ -404,7 +399,7 @@ function story(){
  }
  board.style.translate='0 '+((.5-projectBoard)*25)+'%'
  photo.style.translate='0 '+((.5-portrait)*20)+'%'
- $('.peek').style.translate='0 '+(clamp01(remaining/(h*.4))*80)+'%'
+ 
  lastScroll=scrollY
 }
 motion.addEventListener('change',story);window.addEventListener('resize',story)
@@ -437,8 +432,8 @@ if('IntersectionObserver' in window){
  document.querySelectorAll('.workhead h2,.highlight h2,.maintenance h2,#about h2,footer h2,.highlight p,.maintenance p,#about details').forEach(el=>arrival.observe(el))
 }
 // Small pointer responses use individual transforms to keep focus and tap geometry intact.
-for(const el of document.querySelectorAll('#prev,#next,.baseline b,.brand i,.link,.social a,.close')){
- const parent=el.matches('.baseline b,.brand i')?el.parentElement:el
+for(const el of document.querySelectorAll('#prev,#next,.baseline b,.brand img,.link,.social a,.close')){
+ const parent=el.matches('.baseline b,.brand img')?el.parentElement:el
  const state={x:0,y:0}
  const update=()=>el.style.translate=state.x+'px '+state.y+'px'
  parent.addEventListener('pointermove',e=>{
@@ -475,13 +470,33 @@ for(const summary of document.querySelectorAll('#about summary')){
   }})
  }
 }
-const modelReady=motion.matches ? Promise.resolve() : import('./kern.js').then(({mountKern})=>{
+const modelReady=import('./kern.js').then(({mountKern})=>{
+  const desk=$('.peek')
+  const lazyDesk=new IntersectionObserver(([e])=>{
+   if(!e.isIntersecting)return
+   lazyDesk.disconnect()
+   if(!mountKern(desk,$('footer'),motion,true))desk.onclick=()=>desk.classList.toggle('wink')
+  },{rootMargin:'250px'})
+  lazyDesk.observe(desk)
+  if(motion.matches)return
   if(!mountKern(kern,home,motion))return
   kern.style.transform=''
   home.onpointermove=home.onpointerleave=null
   $('.annotation em').textContent='Spin Kern ↔'
   $('.character').classList.add('interactive')
  }).catch(()=>{kern.classList.remove('rendered')})
+for(const [i,letter] of [...word.querySelectorAll('b')].entries()){
+ const glyph=letter.querySelector('svg')
+ function play(){
+  if(motion.matches)return
+  gsap.killTweensOf(glyph)
+  const poses=[{rotation:-13,yPercent:-17},{rotateY:180,yPercent:-9},{scaleY:1.24,yPercent:-6},{rotation:15,scale:1.14},{scaleX:1.15,scaleY:.78},{rotation:-9,scale:1.16},{rotation:140,yPercent:-11},{rotationX:48,yPercent:-12},{rotation:18,yPercent:-14}]
+  gsap.timeline().to(glyph,{...poses[i],duration:.3,ease:'power2.out'}).to(glyph,{scaleX:1,scaleY:1,rotationX:0,rotationY:0,rotation:0,yPercent:0,duration:1.05,ease:'elastic.out(1,.4)',clearProps:'transform'})
+ }
+ letter.onpointerenter=play
+ letter.onpointerdown=play
+}
+
 const splash=$('#loading')
 if(splash&&!splash.hidden){
  // Wait for the hero model and fallback. A slow connection must never lock the page.
@@ -501,6 +516,7 @@ const faces=[...document.querySelectorAll('.gaze')]
 let pointer=null,gazeFrame=0
 function look(){
  gazeFrame=0
+ if(!menu.open&&$('.peek').classList.contains('rendered'))return
  const active=menu.open ? faces[0] : faces[1]
  const r=active.getBoundingClientRect()
  if(!r.width||r.top>innerHeight||r.bottom<0)return
@@ -546,3 +562,6 @@ function syncScroll(){
 addEventListener('scroll',()=>{if(!pending){pending=true;requestAnimationFrame(syncScroll)}},{passive:true})
 syncScroll()
 
+
+import {setupCamera} from './camera.js'
+setupCamera()

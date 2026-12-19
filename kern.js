@@ -85,7 +85,7 @@ function loft(rings){
  return geo
 }
 
-export function mountKern(button,home,motion){
+export function mountKern(button,home,motion,deskMode=false){
  const canvas=document.createElement('canvas')
  canvas.setAttribute('aria-hidden','true')
  const options={alpha:true,antialias:true,powerPreference:'low-power'}
@@ -164,6 +164,84 @@ export function mountKern(button,home,motion){
  let running=false,visible=true,stopped=false,raf=0,prev=0,time=0,lookX=0,lookY=0,x=0,y=0
  let grab=null,turn=0,vy=0,angle=0,pitch=0,lift=0,action=-10,nextBlink=2.4,blinkAt=-3,scroll=0,press=0
  let px=0,py=0,spinCount=0
+ // Reuse the same character geometry and materials for the footer.
+ let desk=null,working=false,changed=-12,thrown=-12,pose=0,from=0,hovered=false
+ const grin=deskMode ? mesh(body,new TorusGeometry(.19,.045,12,32,Math.PI),cream,0,-.64,1.11) : null
+ if(deskMode){
+  grin.rotation.z=Math.PI
+  desk=group(scene)
+  const silver=paint([.67,.7,.85]),edge=paint([.13,.16,.27])
+  const part=(obj,w,h,d,r,mat,x,y,z)=>mesh(obj,new RoundedBoxGeometry(w,h,d,3,r),mat,x,y,z)
+  part(desk,2.27,.105,1.31,.049,silver,0,0,0)
+  for(let i=0;i<4;i++)for(let j=0;j<10;j++)part(desk,.18,.04,.17,.019,edge,(j-4.5)*.206,.068,-.4+i*.21)
+  const lid=group(desk,0,0,.62)
+  lid.rotation.x=.21
+  part(lid,2.27,1.37,.119,.059,silver,0,.7,0)
+  part(lid,2.12,1.2,.022,.011,edge,0,.71,-.065)
+  for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)if((i+j)%2===0)part(lid,.103,.103,.018,.008,edge,i*.105,.72+j*.105,.065)
+  const prompt=button.querySelector('.prompt')
+  function toggleDesk(to){
+   if(to===working||(!motion.matches&&time-thrown<1.25))return
+   from=pose;changed=time;working=to
+   if(!to)thrown=time
+   button.setAttribute('aria-pressed',String(to))
+   button.setAttribute('aria-label',to?'Toss the laptop and hide Kern':'Wake Kern and see him work')
+   prompt.textContent=to?'Clock out ↗':'Tap Kern ↗'
+  }
+  button.addEventListener('pointerenter',e=>{
+   if(e.pointerType==='mouse'&&!motion.matches&&!working){
+    hovered=true;toggleDesk(true)
+   }
+  })
+  button.addEventListener('pointerleave',()=>{hovered=false})
+  button.onclick=()=>{
+   if(hovered&&time-changed<.21)return
+   toggleDesk(!working)
+  }
+  window.addEventListener('pointermove',e=>{
+   if(!running)return
+   const r=button.getBoundingClientRect()
+   lookX=clamp((e.clientX-r.left-r.width*.5)/(r.width*.6),-1,1)
+   lookY=clamp((e.clientY-r.bottom+r.height*.22)/(r.width*.6),-1,1)
+  },{passive:true})
+ }
+ function office(){
+  const toss=time-thrown,elapsed=time-changed
+  const ff=clamp((elapsed-(working?0:.44))/.86,0,1)
+  const f=ff*ff*(3-2*ff)
+  pose=motion.matches?Number(working):from+(Number(working)-from)*f
+  const arc=motion.matches?0:Math.sin(ff*Math.PI)**2
+  const typing=.5+.5*Math.sin(time*13),fling=motion.matches?0:clamp(toss/.85,0,1)
+  const up=working?0:Math.sin(Math.PI*fling)
+  const idle=Math.sin(time*1.88)
+  const zoom=1.38-.485*pose
+  rig.scale.set(zoom,zoom*(1+.013*idle-.05*arc),zoom)
+  rig.position.set(-.49*pose,-3.05+2.35*pose+.046*idle+.28*arc,0)
+  rig.rotation.set(.055+.093*pose+.032*idle,.105*pose+.09*x,-.026+.054*idle+.11*up)
+  const focus=working&&Math.sin(time*1.7)<.78
+  for(const {dir,eye,iris} of eyes){
+   eye.scale.y=blink.value*(1-.22*Number(focus)+.095*up)
+   iris.rotation.y=-.14*dir+(focus ? .24:.48*x)+.47*up
+   iris.rotation.x=(focus ? .36:y*.51-.15)-.34*up
+  }
+  grin.scale.set(1+.2*idle,focus ? .4:1,1)
+  legs[0].rotation.set(-.13,-.32,-.25)
+  legs[1].rotation.set(-.28,.18,.24)
+  for(let i=0;i<2;i++){
+   const arm=arms[i],side=i?1:-1
+   arm.rotation.order='ZXY'
+   arm.rotation.set(.62+pose*1.32+up*.35+pose*(i?typing:1-typing)*.18,side*(.32-.69*pose)+.68*pose,side*(-1.94+2.01*pose)-up*1.35)
+   arm.position.set(side*(1.21-.33*pose),-.28-.33*pose,.65+.38*pose)
+  }
+  desk.visible=working||fling<1
+  const t=working?0:fling
+  desk.position.set(.61+4.8*t,-1.82-(1-pose)*3+10*t-9*t*t,1.58-.77*t)
+  desk.scale.setScalar(.79)
+  desk.rotation.set(-.05+5*t,-.25+3*t,-.06-4*t)
+  if(motion.matches)desk.visible=working
+  burst.visible=false
+ }
+
  const tau=Math.PI*2
  function size(){
   const bounds=button.getBoundingClientRect()
@@ -174,6 +252,7 @@ export function mountKern(button,home,motion){
   if(!running)return
   const dt=Math.min(.036,(now-prev)*.001||.016)
   prev=now;time+=dt
+  if(deskMode&&motion.matches){time=0;lookX=lookY=0}
   const ease=1-Math.exp(-dt*8)
   x+=(lookX-x)*ease;y+=(lookY-y)*ease
   scroll+=(clamp(scrollY/home.offsetHeight,0,1)-scroll)*ease
@@ -218,12 +297,13 @@ export function mountKern(button,home,motion){
    o.rotation.set(t*5,i+t*5,i+t*4)
    o.scale.setScalar(Math.max(0,Math.sin(t*Math.PI/1.14))**.76)
   })
+  if(deskMode)office()
   renderer.render(scene,camera)
   raf=requestAnimationFrame(loop)
  }
  function update(){
-  const on=!stopped&&visible&&!document.hidden&&!motion.matches&&!document.querySelector('dialog[open]')
-  button.classList.toggle('rendered',on||(!motion.matches&&!stopped))
+  const on=!stopped&&visible&&!document.hidden&&(deskMode||!motion.matches)&&!document.querySelector('dialog[open]')
+  button.classList.toggle('rendered',on||((deskMode||!motion.matches)&&!stopped))
   if(on===running)return
   running=on
   if(on){prev=performance.now();loop(prev)}
@@ -235,6 +315,7 @@ export function mountKern(button,home,motion){
   turn+=tau*(spinCount++%2?-1:1)
   vy=0;nextBlink=time+.09
  }
+ if(!deskMode){
  home.addEventListener('pointermove',e=>{
   if(e.pointerType==='touch'&&!grab)return
   lookX=clamp((e.clientX/innerWidth-.5)*2,-1,1)
@@ -267,11 +348,12 @@ export function mountKern(button,home,motion){
   if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();turn+=e.key==='ArrowRight'?tau:-tau}
  })
  button.setAttribute('aria-label','Spin Kern. Drag to turn, or tap for a jump.')
+ }
  canvas.onwebglcontextlost=e=>{e.preventDefault();stopped=true;update()}
  canvas.onwebglcontextrestored=()=>{stopped=false;update()}
  size();button.append(canvas)
  const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;update()})
- observer.observe(home)
+ observer.observe(deskMode?button:home)
  new ResizeObserver(size).observe(button)
  const dialogs=new MutationObserver(update)
  document.querySelectorAll('dialog').forEach(el=>dialogs.observe(el,{attributes:true,attributeFilter:['open']}))
