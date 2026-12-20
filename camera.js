@@ -1,4 +1,6 @@
 import {makeTracker} from './tracker.js'
+import {cutStickers} from './stickers.js'
+const scanHint='Fill the square with one sticker or postcard'
 const titles=['Wave hello','Squeeze','Mamak After Midnight','Wrong Stop','Main Sama-Sama']
 const labels=['Front','Back','Mamak','Train','Games']
 const hints=['Wave back','Squish','Serve supper','Catch the train','Play a round']
@@ -9,6 +11,7 @@ export function setupCamera(){
  const reduced=matchMedia('(prefers-reduced-motion:reduce)')
  $('.fan').innerHTML=[2,4,3,1,0].map(i=>'<img loading="lazy" src="'+print(i)+'" alt="">').join('')
  let running=false,stream,request=0,cam='environment',detect=null,preparing,clock,last=0,selected=-1,locked=false,pose,miss=0,inPage=false,clips=[],wake
+ let pieces=[],piece=-1
  const choices=titles.map((title,i)=>{
   const b=document.createElement('button')
   b.innerHTML='<img src="'+print(i)+'" alt=""><span>'+labels[i]+'</span>'
@@ -23,19 +26,20 @@ export function setupCamera(){
  lens.after(frame)
  const view=frame.getContext('2d',{alpha:false})
  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true})
- function capture(source,w,h){
+ function capture(source,w,h,keepColor=false){
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
   ctx.drawImage(source,0,0,w,h)
   const px=ctx.getImageData(0,0,w,h).data,data=new Uint8Array(w*h)
   for(let i=0;i<data.length;i++)data[i]=(px[4*i]*77+px[4*i+1]*150+px[4*i+2]*29)>>8
-  return {data,w,h}
+  return {data,w,h,rgba:keepColor?px:null}
  }
  async function prepare(){
   const refs=await Promise.all(titles.map(async(_,i)=>{
    const im=new Image();im.src=print(i);await im.decode()
-   return capture(im,im.naturalWidth,im.naturalHeight)
+   return capture(im,im.naturalWidth,im.naturalHeight,true)
   }))
-  detect=makeTracker(refs)
+  pieces=cutStickers(refs)
+  detect=makeTracker([...refs.slice(0,2),...pieces])
  }
  function clip(i){
   if(clips[i])return clips[i]
@@ -43,25 +47,55 @@ export function setupCamera(){
   el.muted=true;el.defaultMuted=true;el.playsInline=true;el.loop=true;el.preload='auto'
   el.setAttribute('playsinline','');el.setAttribute('muted','')
   el.src=movie(i);el.poster=print(i)
-  el.onplaying=()=>{if(selected!==i||!box.open)el.pause()}
-  el.onerror=()=>{if(selected===i)status.textContent='Clip unavailable · Tap to retry'}
+  el.onplaying=()=>{if(selected!==i||piece>=0||!box.open)el.pause()}
+  el.onerror=()=>{if(selected===i&&piece<0)status.textContent='Clip unavailable · Tap to retry'}
   clips[i]=el
   return el
  }
  function play(i){
   const el=clip(i)
-  el.play().catch(()=>{if(selected===i&&!el.error&&box.open)status.textContent='Tap the picture to play'})
+  el.play().catch(()=>{if(selected===i&&piece<0&&!el.error&&box.open)status.textContent='Tap the picture to play'})
  }
- function display(i){
-  if(i===selected)return
-  if(selected>=0)clip(selected).pause()
+ // Lift the actual printed pixels so the small designs keep the detail of
+ // the camera feed. The reference alpha removes the table around the print.
+ function lift(item,hit,w,h){
+  const mask=document.createElement('canvas')
+  mask.width=item.w;mask.height=item.h
+  mask.getContext('2d').putImageData(new ImageData(item.rgba,item.w,item.h),0,0)
+  const [x,y,a,b,c,d]=hit.m,det=a*d-b*c
+  if(det<1)return mask
+  const art=document.createElement('canvas')
+  const size=art.width=art.height=Math.min(600,Math.round(Math.hypot(a,b)*frame.width/w))
+  const ctx=art.getContext('2d'),u=size/det
+  ctx.setTransform(d*u*w/frame.width,-b*u*w/frame.width,-c*u*h/frame.height,a*u*h/frame.height,
+   size/2-u*(d*x-c*y),size/2-u*(a*y-b*x))
+  ctx.drawImage(frame,0,0)
+  ctx.setTransform(1,0,0,1,0,0)
+  ctx.globalCompositeOperation='destination-in'
+  ctx.drawImage(mask,0,0,size,size)
+  return art
+ }
+ function display(i,id=-1,hit,w,h){
+  if(i===selected&&id===piece)return
+  if(selected>=0&&piece<0)clips[selected]?.pause()
+  piece=id
+  delete act.dataset.motion
+  surface.classList.remove('lit');surface.replaceChildren()
   surface.getAnimations().forEach(a=>a.cancel())
   $('#surprise').replaceChildren()
   selected=i
   choices.forEach((e,j)=>e.setAttribute('aria-pressed',String(i===j)))
   act.hidden=i<0;box.classList.toggle('found',i>=0)
-  if(i<0){status.textContent='Fit one whole print in the frame';return}
+  if(i<0){status.textContent=scanHint;return}
   act.setAttribute('aria-label',hints[i]);act.dataset.art=i
+  if(piece>=0){
+   const item=pieces[piece]
+   surface.append(lift(item,hit,w,h))
+   act.dataset.motion=item.motion
+   act.setAttribute('aria-label','Play '+item.name)
+   status.textContent=item.name+' · Tap to play'
+   return
+  }
   surface.replaceChildren(clip(i))
   status.textContent=titles[i]+'  ·  Tap to '+hints[i].toLowerCase()
   play(i)
@@ -88,7 +122,7 @@ export function setupCamera(){
   locked=false;pose=null;miss=0
   display(-1);box.classList.remove('manual')
   flip.hidden=!running;auto.textContent='Rescan'
-  status.textContent='Fit one whole print in the frame'
+  status.textContent=scanHint
  }
  function track(){
   if(!running)return
@@ -104,14 +138,15 @@ export function setupCamera(){
   frame.hidden=false
   const hit=detect(capture(frame,w,h),pose)
   const sw=stage.clientWidth,sh=stage.clientHeight,f=Math.max(sw/w,sh/h)
-  if(!hit||hit.n<6||!inFrame(hit,sw/f,sh/f,w,h)){
+  if(!hit||!inFrame(hit,sw/f,sh/f,w,h)){
    // Never leave artwork floating on a frame where it was not verified.
    act.hidden=true;pose=null
    if(++miss>=3)display(-1)
    return
   }
   miss=0;pose=hit
-  display(hit.id)
+  if(hit.id<2)display(hit.id)
+  else display(pieces[hit.id-2].sheet,hit.id-2,hit,w,h)
   act.hidden=false
   const [cx,cy,a,b,c,d]=hit.m
   const px=sw/2+f*(cx-w/2-(a*hit.width+c*hit.height)/2)
@@ -125,7 +160,7 @@ export function setupCamera(){
   const width=Math.abs(a)*hit.width+Math.abs(c)*hit.height
   const height=Math.abs(b)*hit.width+Math.abs(d)*hit.height
   // The camera is cropped to cover the screen. Allow a small amount of
-  // bleed for the corners of tilted sticker sheets in landscape mode.
+  // bleed for the corners of individual stickers in landscape mode.
   const edge=hit.id<2 ? .41:.358
   return Math.abs(x-w/2)+width*edge<sw/2&&Math.abs(y-h/2)+height*edge<sh/2
  }
@@ -143,7 +178,7 @@ export function setupCamera(){
  async function begin(){
   stop();reset();panel.hidden=false;controls.hidden=true;start.disabled=true;start.textContent='Opening…'
   const id=request
-  panel.querySelector('p').textContent='Allow camera access, then hold one print in view. Images stay on this device.'
+  panel.querySelector('p').textContent='Allow camera access and centre one sticker or postcard. Images stay on this device.'
   try{
    if(!navigator.mediaDevices?.getUserMedia)throw Error('unsupported')
    const source=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:cam},width:{ideal:1280},height:{ideal:960}}})
@@ -158,21 +193,32 @@ export function setupCamera(){
   }catch(e){
    if(id!==request)return
    stop();preparing=null
-   panel.querySelector('p').textContent=e.name==='NotAllowedError'?'Allow camera access in browser settings, or preview all five designs below.':'Camera unavailable. Try Safari or Chrome on the live site, or preview the prints below.'
+   panel.querySelector('p').textContent=e.name==='NotAllowedError'?'Allow camera access in browser settings, or preview the collections below.':'Camera unavailable. Try Safari or Chrome on the live site, or preview the prints below.'
   }finally{start.disabled=false;start.textContent='Start camera'}
  }
  act.onclick=()=>{
   const i=selected
   if(i<0)return
-  const el=clip(i)
-  if(el.error)el.load()
-  play(i)
-  if(reduced.matches){el.paused?play(i):el.pause();return}
+  if(piece<0){
+   const el=clip(i)
+   if(el.error)el.load()
+   if(reduced.matches){el.paused?play(i):el.pause();return}
+   play(i)
+  }else if(reduced.matches){
+   surface.classList.toggle('lit')
+   return
+  }
   const shapes=[['👋','✷','✦'],['♡','♥','♡'],['✦','☕','✧'],['➜','✷','➜'],['✧','✷','✺']][i]
   const now=performance.now()
-  if(now-last<400)return
+  if(last&&now-last<400)return
   last=now
   const transforms=['rotate(-6deg) translateY(-3%)','scale(.79,1.13)','translateY(-6%) rotate(4deg)','translateX(-9%) rotate(-3deg)','rotate(8deg) scale(1.08)']
+  if(piece>=0){
+   const motion=pieces[piece].motion
+   const reaction={spin:'rotate(360deg)',flip:'perspective(900px) rotateY(360deg)',swing:'rotate(19deg)',hop:'translateY(-23%) rotate(9deg)',swirl:'rotate(-15deg) translateY(-9%)',shake:'translateX(12%) rotate(9deg)',sip:'rotate(-15deg) translateY(-8%)',pour:'rotate(20deg)',dip:'translateY(11%)',dash:'translateX(19%) rotate(7deg)'}[motion]
+   const turn=motion==='spin'||motion==='flip'
+   surface.animate(turn?[{transform:'none'},{transform:reaction}]:[{transform:'none'},{transform:reaction,offset:.4},{transform:'none'}],{duration:710,easing:'cubic-bezier(.2,.75,.3,1)'})
+  }
   if(locked)surface.animate([{transform:'none'},{transform:transforms[i],offset:.33},{transform:'none'}],{duration:580,easing:'ease-in-out'})
   const fx=$('#surprise')
   fx.replaceChildren()

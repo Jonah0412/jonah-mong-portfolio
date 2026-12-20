@@ -22,6 +22,10 @@
  </div>
 </div>
 <script data-start>
+// A query link also works in link-in-bio apps that discard fragments.
+if(!location.hash && new URLSearchParams(location.search).get('ar')==='1'){
+ history.replaceState(history.state,'',location.pathname+location.search+'#scan')
+}
 if((!location.hash || location.hash==='#home') && !matchMedia('(prefers-reduced-motion: reduce)').matches){
  const splash=document.getElementById('loading')
  splash.hidden=false
@@ -67,18 +71,18 @@ if((!location.hash || location.hash==='#home') && !matchMedia('(prefers-reduced-
 </svg></div>
 <section id="camera" aria-labelledby="camTitle">
  <div class="fan" aria-hidden="true"></div>
- <div class="scan-copy"><small>Postcard &amp; stickers · 05 views</small><h2 id="camTitle">Kern in <i>AR.</i></h2>
- <p>Point your camera at either side of my postcard or one of the three sticker sheets. Tap Kern to play.</p>
+ <div class="scan-copy"><small>35 stickers &amp; 2 postcard sides</small><h2 id="camTitle">Kern in <i>AR.</i></h2>
+ <p>Pick a sticker, even one you’ve already peeled off. Centre it in the camera and tap to play. Both sides of the postcard work too.</p>
  <a class="link" href="#scan">Open AR camera<svg aria-hidden="true" class="mark-link" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 21 20 4M4.5 4H20v15.5"/></svg></a></div>
 </section>
 <dialog id="scanner" aria-label="Kern AR camera">
  <div id="cam-stage">
   <video id="lens" autoplay muted playsinline></video>
-  <div class="finder"></div>
+  <div class="finder" aria-hidden="true"></div>
   <button id="act" aria-label="Interact with Kern" hidden><span id="surface"></span><span id="surprise"></span></button>
  </div>
  <div class="cam-top"><small><svg aria-hidden="true" class="mark-star" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 1v22M1 12h22M4.22 4.22l15.56 15.56m0-15.56L4.22 19.78"/></svg> &nbsp; Kern AR</small><button id="switchcam" hidden>Flip camera</button><button class="close" aria-label="Close camera">×</button></div>
- <div class="permission"><img src="./prints/face.jpg" alt=""><h2>Meet <i>Kern.</i></h2><p>Hold the full postcard or sticker sheet in view. Camera images stay on this device.</p><button class="link" id="startcam">Start camera</button><button id="manual">Preview without camera</button></div>
+ <div class="permission"><img src="./prints/face.jpg" alt=""><h2>Meet <i>Kern.</i></h2><p>Centre one sticker or either side of the postcard. No sheet needed. Camera images stay on this device.</p><button class="link" id="startcam">Start camera</button><button id="manual">Preview without camera</button></div>
  <div class="cam-controls" hidden><div class="cam-label"><div role="status" id="cam-status"></div><button id="auto">Scan</button></div><div id="prints"></div></div>
 </dialog>
 
