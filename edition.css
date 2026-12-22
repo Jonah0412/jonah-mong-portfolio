@@ -274,3 +274,15 @@ body #contact .social{margin:1svh 0}
 body #home .character{right:5vw}
 #collection.list .entry{min-height:82px}
 }
+
+.feature figure{margin:0;transform:none;background:none;padding:0;box-shadow:none}
+.feature figure img{aspect-ratio:auto;object-fit:contain}
+.feature figure figcaption{padding:0}
+.feature .plate figure{margin:auto}
+.feature .photo figure{background:transparent}
+.profile figure{margin:0;transform:none;rotate:3deg}
+.profile img{aspect-ratio:4/5}
+#detail .feature .typeTop h2,#detail .feature .signal h2{letter-spacing:-.055em}
+#detail .feature .signal h2{font-size:11vw}
+#detail .plate h2{letter-spacing:-.06em}
+@media(max-width:720px){#detail .feature .signal h2{font-size:19vw}}

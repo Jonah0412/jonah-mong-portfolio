@@ -17,7 +17,7 @@ export function exhibit(p,next,media){
  let html=''
  switch(p.id){
  case 'reel':
- html=`<div class="cut"><div><small>Motion edit &nbsp; / &nbsp; 00:30</small>${title('Show<br><i>reel</i>')}<p>${p.intro}</p></div>${film('assets/showreel','reel')}</div>
+ html=`<div class="cut"><div><small>Motion edit &nbsp; / &nbsp; 00:30</small>${title('Show<br><i>reel</i>')}<p>${p.intro}</p></div>${film('assets/showreel','+showreel-still')}</div>
  <div class="rush"><small>Selected cuts &nbsp; / &nbsp; Advertising, product &amp; interface</small>${art('@showreel-a','Opening cuts from the reel')}${art('@showreel-b','Later cuts from the reel')}</div>`
  break
  case 'photo':
@@ -52,7 +52,7 @@ export function exhibit(p,next,media){
  <div class="sketch"><div><small>Working notes</small><h3>Building the landscape</h3><p>Before compositing in Photoshop, I sketched where the land would break away and how much sky to leave between the islands.</p></div>${art('art9c0e5','Pencil sketch and photographic source material')}</div>`
  break
  case 'mwc':
- html=`<div class="signal"><small>MWC &nbsp; / &nbsp; Kinetic typography study</small>${title('Mobile<br>World<br><i>Congress</i>')}${film('assets/mwc','mwc')}<p>${p.intro}</p></div>
+ html=`<div class="signal"><small>MWC &nbsp; / &nbsp; Kinetic typography study</small>${title('Mobile<br>World<br><i>Congress</i>')}${film('assets/mwc','+mwc-still')}<p>${p.intro}</p></div>
  <div class="stillstrip"><small>Six stills &nbsp; / &nbsp; 9 × 16</small>${art('@mwc-a','First three typography stills')}${art('@mwc-b','Three gradient and type studies')}</div>`
  }
  return `<div class="feature ${p.id}">${html}<div class="endnote"><div><small>${p.role}</small><a href="https://www.behance.net/gallery/${p.url}" target="_blank" rel="noopener">Behance ↗</a></div><a href="#work/${next.id}"><small>Next project</small>${next.name} →</a></div></div>`
