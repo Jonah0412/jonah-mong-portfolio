@@ -1,6 +1,6 @@
 import {gsap} from 'gsap'
-import {coverArt,exhibit,activateExhibit} from './exhibits.js'
-import {setupCamera} from './camera.js'
+import Lenis from 'lenis'
+import {exhibit,activateExhibit} from './exhibits.js'
 const $=selector=>document.querySelector(selector)
 const projects=[
  {id:'kke',name:'KKE Cleaning Services',kind:'Client website',role:'Research, UI/UX, development & launch',url:'259867877/KKE-Cleaning-Services-Website-UIUX-Design',headline:'A first website for a local business.',intro:'KKE has cleaned homes, factories and offices around Seremban since 2007. A referral could give someone a phone number, but where could they see the work? For my final-year project I took the company’s first official site from Figma to launch.',sections:[
@@ -17,12 +17,15 @@ const projects=[
  {id:'mwc',name:'Mobile World Congress',kind:'Kinetic type',role:'Student concept · After Effects',url:'219263647/Mobile-World-Congress-%28MWC%29',headline:'Type in motion.',intro:'A 30-second vertical typography piece about technology and connection. I used the tall proportions of a phone screen to make words stack, spin and slide into place.',video:'mwc',sections:[['Setting the pace','The soft gradients hold still long enough for each change in the lettering to register.',['@mwc-a','@mwc-b']]]}
 ]
 const media=key=>key.startsWith('+')?'./folio/'+key.slice(1)+'.webp':key.startsWith('@')?'./assets/'+key.slice(1)+'.webp':'./media/'+key+'.webp'
+const covers={mwc:'@mwc-b',type:'@typeplay-a',ps:'+console',mulut:'arta40b5',surreal:'+dream1',style:'+shell2',photo:'@photo-b'}
+const cover=p=>media(covers[p.id]||p.id)
 const image=(key,desc)=>'<img loading="lazy" src="'+media(key)+'" alt="'+desc+'">'
 const path=p=>'#work/'+p.id
 const num=i=>String(i+1).padStart(2,'0')
 const count=projects.length, wrap=n=>(n+count)%count
 const motion=matchMedia('(prefers-reduced-motion: reduce)')
 const title=document.title
+function fit(){}
 const tab=$('#tab'),menu=$('#menu'),detail=$('#detail'),project=$('#project'),kern=$('#kern')
 let pull,drag
 function openMenu(){displayMenu()}
@@ -31,15 +34,56 @@ tab.onpointerdown=e=>{pull=e.clientY;tab.setPointerCapture(e.pointerId)}
 tab.onpointermove=e=>{if(pull!=null)tab.style.transform='translateY('+Math.max(0,Math.min(82,e.clientY-pull))+'px)'}
 tab.onlostpointercapture=()=>{tab.style.transform='';pull=null}
 tab.onpointerup=e=>{if(pull!=null&&e.clientY-pull>20)openMenu()}
+menu.onclick=e=>{if(e.target.closest('a,button'))menu.close()}
+menu.onclose=()=>tab.setAttribute('aria-expanded','false')
+$('#home').onpointermove=e=>{
+ if(motion.matches||drag||e.pointerType!=='mouse')return
+ const x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5
+ kern.style.transform='rotateY('+x*35+'deg) rotateX('+-y*22+'deg) rotate('+x*10+'deg) translate('+x*7+'%,'+y*6+'%)'
+}
+$('#home').onpointerleave=()=>{if(!drag)kern.style.transform=''}
+kern.onpointerdown=e=>{drag=[e.clientX,e.clientY];kern.setPointerCapture(e.pointerId);kern.style.transition='none'}
+kern.onpointermove=e=>{if(!drag)return
+ const dx=e.clientX-drag[0],dy=e.clientY-drag[1]
+ kern.style.transform='translate('+dx+'px,'+dy+'px) rotate('+dx*.13+'deg)'}
+kern.onlostpointercapture=()=>{drag=null;kern.style.transition='transform .68s cubic-bezier(.2,1.55,.35,1)';kern.style.transform=''}
+kern.onclick=()=>{if(!motion.matches)kern.firstElementChild.animate([{transform:'rotate(0deg)'},{transform:'translateY(-18%) rotate(-15deg)',offset:.32},{transform:'translateY(2%) rotate(7deg)',offset:.72},{transform:'rotate(0deg)'}],{duration:620,easing:'ease-in-out'})}
 
-const faces=[...document.querySelectorAll('.gaze')]
-const page=document.body.dataset.page
-const desk=$('.peek')
-const home=$('#home')
+const deck=$('#deck'),dots=$('#dots'),index=$('#index'),gallery=$('#gallery')
+// Native touch scrolling, eased wheel motion, and regular hash links.
+let smooth=null
+function smoothMode(){
+ smooth?.destroy();smooth=null
+ if(!motion.matches){
+  smooth=new Lenis({autoRaf:true,lerp:.115,smoothWheel:true,syncTouch:false,
+   prevent:node=>node.tagName==='DIALOG',virtualScroll:({event})=>!event.defaultPrevented&&!document.querySelector('dialog[open]')})
+ }
+}
+smoothMode();motion.addEventListener('change',smoothMode)
+function still(){
+ if(smooth?.isScrolling)smooth.scrollTo(scrollY,{immediate:true,force:true})
+}
+function navigate(el){
+ if(smooth){
+  smooth.resize()
+  smooth.scrollTo(el,{duration:Math.min(1.3,.65+Math.abs(el.getBoundingClientRect().top)/5200),
+   easing:t=>1-(1-t)**4})
+ }else el.scrollIntoView({behavior:'instant'})
+}
+document.addEventListener('click',e=>{
+ const link=e.target.closest('a[href^="#"]')
+ if(!link||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||link.hash.includes('/'))return
+ const goal=document.getElementById(link.hash.slice(1))
+ if(!goal)return
+ e.preventDefault()
+ if(location.hash!==link.hash)history.pushState(null,'',link.hash)
+ navigate(goal)
+ if(link.matches('.skip'))$('#mode').focus({preventScroll:true})
+})
 let menuAnim
 function displayMenu(){
  if(menu.open)return
- menu.showModal();scheduleLook();tab.setAttribute('aria-expanded','true')
+ still();menu.showModal();scheduleLook();tab.setAttribute('aria-expanded','true')
  if(motion.matches)return
  menuAnim?.kill()
  menuAnim=gsap.timeline().fromTo(menu,{clipPath:'ellipse(8% 0% at 92% 0%)'},{clipPath:'ellipse(160% 160% at 92% 0%)',duration:.65,ease:'power3.inOut'})
@@ -53,129 +97,16 @@ function hideMenu(instant=false){
  menuAnim=gsap.to(menu,{clipPath:'ellipse(8% 0% at 92% 0%)',duration:.46,ease:'power3.inOut',onComplete:done})
 }
 menu.oncancel=e=>{e.preventDefault();hideMenu()}
-
-menu.onclick=e=>{if(e.target.closest('a,button'))hideMenu(!!e.target.closest('a'))}
-menu.onclose=()=>tab.setAttribute('aria-expanded','false')
-let pointer=null,gazeFrame=0
-function look(){
- gazeFrame=0
- if(!menu.open&&desk?.classList.contains('rendered'))return
- const active=menu.open ? faces[0] : faces[1]
- if(!active)return
- const r=active.getBoundingClientRect()
- if(!r.width||r.top>innerHeight||r.bottom<0)return
- for(const eye of active.children){
-  const box=eye.getBoundingClientRect()
-  const dx=pointer ? pointer.x-box.left-box.width*.5 : 0
-  const dy=pointer ? pointer.y-box.top-box.height*.51 : 0
-  const distance=Math.hypot(dx,dy,box.width*.95)
-  const x=dx/distance*69
-  const y=pointer ? dy/distance*59 : -30
-  eye.firstElementChild.style.transform='translate('+x+'%,'+y+'%)'
- }
+menu.onclick=e=>{
+ const link=e.target.closest('a')
+ if(link){
+  if(link.hash.includes('/')){hideMenu(true);return}
+  e.preventDefault()
+  if(location.hash!==link.hash)history.pushState(null,'',link.hash)
+  navigate(document.getElementById(link.hash.slice(1)))
+  hideMenu()
+ }else if(e.target.closest('button'))hideMenu()
 }
-function scheduleLook(){if(!gazeFrame&&!motion.matches)gazeFrame=requestAnimationFrame(look)}
-function aim(e){pointer={x:e.clientX,y:e.clientY};scheduleLook()}
-function relax(){pointer=null;scheduleLook()}
-window.addEventListener('pointermove',aim,{passive:true})
-window.addEventListener('pointerdown',aim,{passive:true})
-document.documentElement.addEventListener('pointerleave',relax)
-window.addEventListener('blur',relax)
-window.addEventListener('resize',scheduleLook)
-window.addEventListener('scroll',scheduleLook,{passive:true})
-menu.addEventListener('close',scheduleLook)
-
-if(page==='Contact'){
-$('#copy').onclick=async e=>{
- const el=e.currentTarget,email=$('.email a')
- try{await navigator.clipboard.writeText(email.textContent);el.textContent='Copied!'}
- catch{const range=document.createRange();range.selectNodeContents(email);const selection=getSelection();selection.removeAllRanges();selection.addRange(range);el.textContent='Select & copy'}
- setTimeout(()=>el.textContent='Copy',2300)
-}
-
-
- const local=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kuala_Lumpur',hour:'2-digit',minute:'2-digit'})
- const tick=()=>$('#localTime').textContent=local.format(new Date())
- tick();setInterval(tick,15000)
- const fallback=()=>{
-   desk.insertAdjacentHTML('beforeend','<img class="still-kern" src="./media/kern.webp" alt="">')
-   desk.onclick=()=>{
-     const show=desk.getAttribute('aria-pressed')!=='true'
-     desk.setAttribute('aria-pressed',String(show))
-     desk.setAttribute('aria-label',show?'Return Kern to his peeking pose':'Show Kern')
-     desk.querySelector('.prompt').textContent=show?'Tap to hide':'Tap Kern'
-   }
- }
- import('./kern.js').then(({mountKern})=>{if(!mountKern(desk,$('footer'),motion,true))fallback()}).catch(fallback)
-}
-if(page==='About'){
- const pad=$('.stampTable')
- const marks=[]
- function stamp(x,y){
-  const ink=new Image(); ink.src='./prints/face.jpg'; ink.alt=''
-  ink.style.cssText='left:'+x+'%;top:'+y+'%;rotate:'+(Math.random()*70-35)+'deg'
-  pad.append(ink);marks.push(ink)
-  if(marks.length>18)marks.shift().remove()
-  if(!motion.matches)ink.animate([{scale:1.8,opacity:0},{scale:.85,opacity:1},{scale:1}],{duration:310})
-  $('#undo').hidden=false
- }
- pad.onclick=e=>{
-  if(e.target.closest('#undo')){marks.splice(0).forEach(m=>m.remove());$('#undo').hidden=true;return}
-  const rect=pad.getBoundingClientRect()
-  if(e.target.closest('#stamp'))stamp(Math.random()<.5?10+Math.random()*21:69+Math.random()*21,20+Math.random()*60)
-  else stamp((e.clientX-rect.left)/rect.width*100,(e.clientY-rect.top)/rect.height*100)
- }
-}
-if(page==='Work')setupWork()
-function setupWork(){
- const word=$('#home h1')
- const listing=$('#collection')
- const draw=$('#draw'),pick=$('#pick')
- const mode=$('#mode')
- listing.innerHTML=projects.map((p,i)=>'<a class="entry" data-id="'+p.id+'" href="'+path(p)+'"><div class="cover">'+coverArt(p,media)+'</div><div class="entryTitle"><span>'+p.name+'</span><span class="diagonal" aria-hidden="true"></span></div><div class="discipline">'+p.kind+'</div></a>').join('')
- mode.onclick=()=>{
-  const list=listing.classList.toggle('list')
-  mode.setAttribute('aria-pressed',list)
-  mode.lastElementChild.textContent=list?'Gallery view':'Index view'
-  if(!motion.matches)gsap.fromTo('.entry',{opacity:0,y:15},{opacity:1,y:0,duration:.35,stagger:.025,overwrite:true,clearProps:'opacity,transform'})
- }
- draw.onclick=()=>{
-  const group=projects.filter(p=>path(p)!==pick.hash)
-  const p=group[Math.floor(Math.random()*group.length)]
-  pick.hidden=false;pick.href=path(p);pick.textContent=p.name+' ↗'
-  if(!motion.matches)pick.animate([{opacity:0,transform:'translateY(14px) rotate(-5deg)'},{opacity:1,transform:'none'}],{duration:390})
- }
- const modelReady=import('./kern.js').then(({mountKern})=>!motion.matches&&mountKern(kern,home,motion)).catch(()=>false)
- modelReady.then(on=>{if(!on)kern.onclick=()=>{if(!motion.matches)kern.animate([{rotate:'0deg'},{rotate:'360deg'}],{duration:680})}})
- for(const [i,letter] of [...word.querySelectorAll('b')].entries()){
- const glyph=letter.querySelector('svg')
- function play(){
-  if(motion.matches)return
-  gsap.killTweensOf(glyph)
-  const poses=[{rotation:-13,yPercent:-17},{rotateY:180,yPercent:-9},{scaleY:1.24,yPercent:-6},{rotation:15,scale:1.14},{scaleX:1.15,scaleY:.78},{rotation:-9,scale:1.16},{rotation:140,yPercent:-11},{rotationX:48,yPercent:-12},{rotation:18,yPercent:-14}]
-  gsap.timeline().to(glyph,{...poses[i],duration:.3,ease:'power2.out'}).to(glyph,{scaleX:1,scaleY:1,rotationX:0,rotationY:0,rotation:0,yPercent:0,duration:1.05,ease:'elastic.out(1,.4)',clearProps:'transform'})
- }
- letter.onpointerenter=e=>{if(e.pointerType==='mouse')play()}
- letter.onpointerdown=play
-}
-
-
- function reveal(){
-  const splash=$('#loading')
-  if(!splash||splash.hidden)return
-  gsap.to(splash,{yPercent:-101,duration:.48,ease:'power3.inOut',onComplete:()=>splash.remove()})
-  gsap.from('#home h1 b',{yPercent:45,rotateX:-45,opacity:0,duration:.68,stagger:.03,delay:.15,ease:'power3.out',clearProps:'transform,opacity'})
- }
- if(!$('#loading').hidden)setTimeout(reveal,660)
- const preview=listing.querySelector('video')
- if(preview){
-  const play=()=>{if(!motion.matches&&!project.open&&!menu.open&&!$('#scanner').open&&!listing.classList.contains('list')&&!document.hidden&&preview.getBoundingClientRect().bottom>0&&preview.getBoundingClientRect().top<innerHeight)preview.play().catch(()=>{});else preview.pause()}
-  new IntersectionObserver(play).observe(preview)
-  document.addEventListener('visibilitychange',play)
-  motion.addEventListener('change',play)
-  for(const el of [project,menu,$('#scanner'),listing])new MutationObserver(play).observe(el,{attributes:true,attributeFilter:['open','class']})
- }
- setupCamera()
 let caseAnim,origin=null,caseTimeline=0
 function aperture(anchor){
  if(!anchor||!anchor.isConnected||anchor.closest('#menu'))return null
@@ -220,10 +151,126 @@ project.addEventListener('scroll',()=>{
  progress.style.transform='scaleX('+Math.max(0,Math.min(1,project.scrollTop/Math.max(1,project.scrollHeight-project.clientHeight)))+')'
 },{passive:true})
 
+let current=0,block=false,swipe=null,wheelTimer=0
+const rail={position:0,spread:0}
+const cardList=[]
+const loopDistance=d=>d-Math.round(d/count)*count
+projects.forEach((p,i)=>{
+ const slide=document.createElement('a')
+ slide.className='slide';slide.href=path(p);slide.dataset.id=p.id;slide.draggable=false
+ slide.innerHTML='<img draggable="false" src="'+cover(p)+'" alt="'+p.name+'">'
+ slide.onclick=e=>{if(block||i!==current){e.preventDefault();if(!block)select(i)}}
+ deck.append(slide);cardList.push(slide)
+ const dot=document.createElement('button')
+ dot.setAttribute('aria-label','Show '+p.name);dot.onclick=()=>select(i);dots.append(dot)
+ index.insertAdjacentHTML('beforeend','<a href="'+path(p)+'">'+image(covers[p.id]||p.id,'')+'<small>'+num(i)+' / '+p.kind+'</small><span>'+p.name+'<svg aria-hidden="true" class="mark-link" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 21 20 4M4.5 4H20v15.5"/></svg></span></a>')
+})
+function paintDeck(){
+ for(let j=0;j<count;j++){
+  const d=loopDistance(j-rail.position),dist=Math.abs(d),s=cardList[j]
+  const visible=dist<2.2
+  s.style.visibility=visible?'visible':'hidden'
+  if(!visible)continue
+  const bend=Math.min(1.7,dist),depth=Math.min(1,bend)
+  const offset=d*(99+rail.spread*22)
+  const scale=1-depth*.128-rail.spread*.075
+  s.style.zIndex=String(100-Math.round(dist*25))
+  s.style.transform='translate3d('+ (offset-50)+'%,'+(bend*bend*6+rail.spread*14)+'%,0) rotateY('+(-d*26)+'deg) rotateZ('+(d*(5.5+rail.spread*7))+'deg) scale('+scale+')'
+  s.style.opacity=String(Math.min(1,(2.2-dist)*1.8))
+ }
+}
+function label(i,animate=true){
+ const previous=current
+ current=wrap(i)
+ const p=projects[current]
+ cardList.forEach((s,j)=>{
+  const active=current===j
+  s.classList.toggle('active',active);s.tabIndex=active?0:-1;s.setAttribute('aria-hidden',!active)
+  dots.children[j].setAttribute('aria-current',active)
+ })
+ $('#category').textContent=num(current)+' / 09    —    '+p.kind
+ $('#selected').href=path(p);$('#selected').textContent=p.name
+ if(animate&&previous!==current&&!motion.matches){
+  gsap.fromTo('.controls h3,#category',{y:12,opacity:.3},{y:0,opacity:1,duration:.36,ease:'power3.out',overwrite:true,stagger:.035})
+ }
+}
+function select(i){
+ clearTimeout(wheelTimer)
+ label(i)
+ const to=rail.position+loopDistance(current-rail.position)
+ gsap.killTweensOf(rail,'position')
+ if(motion.matches){rail.position=to;paintDeck();return}
+ gsap.to(rail,{position:to,duration:.76,ease:'power3.out',onUpdate:paintDeck})
+}
+label(0,false);paintDeck()
+$('#prev').onclick=()=>select(current-1)
+$('#next').onclick=()=>select(current+1)
+document.addEventListener('keydown',e=>{
+ if(menu.open||project.open||gallery.hidden||!['ArrowLeft','ArrowRight'].includes(e.key))return
+ const box=gallery.getBoundingClientRect()
+ if(box.top<innerHeight*.65&&box.bottom>innerHeight*.35){
+  e.preventDefault();select(current+(e.key==='ArrowRight'?1:-1))
+  if(deck.contains(document.activeElement))cardList[current].focus({preventScroll:true})
+ }
+})
+deck.onpointerdown=e=>{
+ if(e.button!==0||swipe)return
+ block=false;clearTimeout(wheelTimer)
+ gsap.killTweensOf(rail,'position')
+ swipe={id:e.pointerId,x:e.clientX,last:e.clientX,y:e.clientY,t:e.timeStamp,base:rail.position,v:0,width:cardList[0].offsetWidth}
+}
+function trackRail(n){
+ rail.position=n;paintDeck()
+ const closest=wrap(Math.round(n)%count)
+ if(closest!==current)label(closest,false)
+}
+deck.onpointermove=e=>{
+ if(!swipe||e.pointerId!==swipe.id)return
+ const dx=e.clientX-swipe.x
+ if(!block){
+  const dy=Math.abs(e.clientY-swipe.y)
+  if(dy>8&&dy>Math.abs(dx)){swipe=null;select(current);return}
+  if(Math.abs(dx)<8)return
+ }
+ if(!block){block=true;deck.setPointerCapture(e.pointerId);deck.classList.add('grabbing')}
+ const v=(swipe.last-e.clientX)/Math.max(8,e.timeStamp-swipe.t)
+ swipe.v=.57*v+.43*swipe.v
+ swipe.last=e.clientX;swipe.t=e.timeStamp
+ if(!motion.matches)trackRail(swipe.base-dx/swipe.width)
+}
+function settle(e){
+ if(!swipe||e.pointerId!==swipe.id)return
+ if(!block||e.type==='pointercancel'){
+  swipe=null;block=false;deck.classList.remove('grabbing');select(current);return
+ }
+ const step=swipe.x-swipe.last
+ const fling=e.timeStamp-swipe.t<100?Math.max(-1.35,Math.min(1.35,swipe.v*180/swipe.width)):0
+ let target=Math.round(rail.position+fling)
+ if(block&&Math.abs(step)>swipe.width*.18&&Math.round(swipe.base)===target)target+=Math.sign(step)
+ if(motion.matches&&block)target=Math.round(swipe.base)+Math.sign(step)
+ swipe=null;deck.classList.remove('grabbing');select(target%count)
+ if(block)setTimeout(()=>{if(!swipe)block=false},90)
+}
+deck.onpointerup=deck.onpointercancel=settle
+// A touch swipe transfers capture from the child link to its parent.
+deck.onlostpointercapture=e=>{if(e.target===deck)settle(e)}
+window.addEventListener('pointerup',settle)
+deck.addEventListener('wheel',e=>{
+ if(e.ctrlKey||swipe||Math.abs(e.deltaX)<=Math.abs(e.deltaY)*1.45)return
+ e.preventDefault();clearTimeout(wheelTimer)
+ gsap.killTweensOf(rail,'position')
+ trackRail(rail.position+e.deltaX/cardList[0].offsetWidth)
+ wheelTimer=setTimeout(()=>select(current),125)
+},{passive:false})
+$('#mode').onclick=()=>{
+ gallery.hidden=!gallery.hidden;index.hidden=!gallery.hidden
+ $('#mode').innerHTML=gallery.hidden?'<span class="gridicon">◫</span> View gallery':'<span class="gridicon">⊞</span> View index'
+ if(!motion.matches)gsap.fromTo(gallery.hidden?'#index a':'#gallery',{y:40,opacity:0,rotationX:12},{y:0,opacity:1,rotationX:0,duration:.68,stagger:.045,ease:'power3.out',clearProps:'transform,opacity',overwrite:true})
+}
 
-const navigate=el=>el.scrollIntoView()
 function show(p){
  const switching=project.open
+ still()
  project.dataset.id=p.id
  const i=projects.indexOf(p),next=projects[wrap(i+1)]
  document.title=p.name+' — Jonah Mong'
@@ -243,7 +290,6 @@ function show(p){
  project.scrollTop=0;$('#project .close').focus({preventScroll:true})
 }
 function route(){
- if(['#about','#contact'].includes(location.hash)){location.replace('./'+location.hash.slice(1)+'.html');return}
  if(viewer.open)viewer.close()
  const p=projects.find(p=>path(p)===location.hash)
  if(menu.open)menu.close()
@@ -259,13 +305,13 @@ document.addEventListener('click',e=>{
  const a=e.target.closest('a')
  if(!a||e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||!projects.some(p=>path(p)===a.hash))return
  e.preventDefault()
- if(!project.open)origin=a
+ if(!project.open)origin=a.id==='selected'?$('.slide.active'):a
  if(project.open)history.replaceState(history.state,'',a.hash)
  else history.pushState({case:true},'',a.hash)
  route()
- if(a.classList.contains('watch')&&$('#detail video')){
+ if(a.classList.contains('watch')){
   const player=$('#detail video')
-  project.scrollTop=player.offsetTop-(project.clientHeight-player.offsetHeight)/2
+  project.scrollTop=player.getBoundingClientRect().top-project.getBoundingClientRect().top+project.scrollTop-(project.clientHeight-player.offsetHeight)/2
   player.focus({preventScroll:true})
   player.play().catch(()=>{})
  }
@@ -273,6 +319,19 @@ document.addEventListener('click',e=>{
 project.oncancel=e=>{e.preventDefault();closeCase()}
 $('#project .close').onclick=closeCase
 addEventListener('hashchange',route)
+$('#copy').onclick=async e=>{
+ const el=e.currentTarget,email=$('.email a')
+ try{await navigator.clipboard.writeText(email.textContent);el.textContent='Copied!'}
+ catch{const range=document.createRange();range.selectNodeContents(email);const selection=getSelection();selection.removeAllRanges();selection.addRange(range);el.textContent='Select & copy'}
+ setTimeout(()=>el.textContent='Copy',2300)
+}
+
+$('#device').onclick=e=>{
+ const phone=$('.mini').classList.toggle('phone')
+ e.currentTarget.textContent=phone?'Try desktop view':'Try mobile view'
+ e.currentTarget.setAttribute('aria-pressed',phone)
+}
+
 // Keep the original comparison available at the booth without submitting a real enquiry.
 function attachComparison(){
  $('.lead').insertAdjacentHTML('afterend',
@@ -318,6 +377,210 @@ viewer.onclose=()=>{frames=[];$('#large').replaceChildren()}
 route()
 
 
-
- if(location.hash==='#camera')requestAnimationFrame(()=>$('#camera').scrollIntoView({behavior:'instant'}))
+// One animation pass for the visible sections. Follow scroll position in both directions.
+const home=$('#home'), word=$('h1'),board=$('.board'),photo=$('#about figure')
+const pieces=[...word.children]
+const clamp01=v=>Math.max(0,Math.min(1,v))
+let lastScroll=scrollY
+function story(){
+ const h=innerHeight
+ const exit=clamp01(scrollY/home.offsetHeight)
+ const range=gallery.getBoundingClientRect()
+ const workBox=$('#work').getBoundingClientRect()
+ const offset=el=>clamp01((h-el.getBoundingClientRect().top)/(h+el.offsetHeight))
+ const projectBoard=offset(board),portrait=offset(photo)
+ const remaining=$('footer').getBoundingClientRect().bottom-h
+ if(motion.matches){
+  for(const el of [...pieces,board,photo,$('.character'),$('.peek')])el.style.removeProperty('translate')
+  home.style.removeProperty('--exit');$('#work').style.borderRadius=''
+  rail.spread=0;paintDeck();return
+ }
+ if(exit<1||lastScroll<home.offsetHeight){
+  pieces[0].style.translate=(-exit*41)+'% '+(exit*73)+'%'
+  pieces[1].style.translate=(exit*41)+'% '+(exit*73)+'%'
+  $('.character').style.translate='0 '+(exit*63)+'%'
+  home.style.setProperty('--exit',exit)
+ }
+ const curve=clamp01(workBox.top/h)*11
+ $('#work').style.borderRadius=curve+'vw '+curve+'vw 0 0'
+ if(!gallery.hidden&&range.bottom>=0&&range.top<h){
+  rail.spread=clamp01((range.top/h-.27)*1.38)
+  paintDeck()
+ }
+ board.style.translate='0 '+((.5-projectBoard)*25)+'%'
+ photo.style.translate='0 '+((.5-portrait)*20)+'%'
+ 
+ lastScroll=scrollY
 }
+motion.addEventListener('change',story);window.addEventListener('resize',story)
+function enterHome(){
+ if(motion.matches)return
+ const letters=[]
+ for(const span of pieces){
+  for(const node of [...span.childNodes]){
+   if(node.nodeType===3){
+    const block=[...node.textContent].map(ch=>{const l=document.createElement('b');l.textContent=ch;letters.push(l);return l})
+    node.replaceWith(...block)
+   }else letters.push(node)
+  }
+ }
+ fit()
+ gsap.fromTo(letters,{opacity:0,yPercent:80,rotateX:-74},{opacity:1,yPercent:0,rotateX:0,duration:1,stagger:.045,ease:'expo.out',clearProps:'opacity,transform'})
+ gsap.from('header > *,.intro,.baseline a',{opacity:0,y:18,duration:.85,stagger:.048,ease:'power3.out',clearProps:'transform,opacity'})
+ gsap.from('.annotation',{opacity:0,delay:.88,duration:.48,clearProps:'opacity'})
+ const arrow=$('.annotation > svg path')
+ const length=arrow.getTotalLength()
+ gsap.fromTo(arrow,{strokeDasharray:length,strokeDashoffset:length},{strokeDashoffset:0,delay:1,duration:.98,ease:'power2.inOut'})
+}
+if('IntersectionObserver' in window){
+ const arrival=new IntersectionObserver(entries=>{
+  for(const entry of entries)if(entry.isIntersecting){
+   arrival.unobserve(entry.target)
+   if(!motion.matches)gsap.fromTo(entry.target,{opacity:.12,y:38,rotationX:14},{opacity:1,y:0,rotationX:0,duration:.83,ease:'power3.out',clearProps:'transform,opacity'})
+  }
+ },{threshold:.06})
+ document.querySelectorAll('.workhead h2,.highlight h2,.maintenance h2,#about h2,footer h2,.highlight p,.maintenance p,#about details').forEach(el=>arrival.observe(el))
+}
+// Small pointer responses use individual transforms to keep focus and tap geometry intact.
+for(const el of document.querySelectorAll('#prev,#next,.baseline b,.brand img,.link,.social a,.close')){
+ const parent=el.matches('.baseline b,.brand img')?el.parentElement:el
+ const state={x:0,y:0}
+ const update=()=>el.style.translate=state.x+'px '+state.y+'px'
+ parent.addEventListener('pointermove',e=>{
+  if(e.pointerType!=='mouse'||motion.matches)return
+  const r=parent.getBoundingClientRect()
+  gsap.to(state,{x:(e.clientX-r.left-r.width/2)*.23,y:(e.clientY-r.top-r.height/2)*.3,duration:.32,overwrite:true,onUpdate:update})
+ })
+ parent.addEventListener('pointerleave',()=>gsap.to(state,{x:0,y:0,ease:'elastic.out(1,.5)',duration:.65,overwrite:true,onUpdate:update}))
+}
+for(const target of [board,photo,$('.screen'),...index.children]){
+ const el=target.querySelector('img')||target
+ target.addEventListener('pointermove',event=>{
+  if(motion.matches||event.pointerType!=='mouse')return
+  const r=target.getBoundingClientRect()
+  const x=(event.clientX-r.left)/r.width-.5,y=(event.clientY-r.top)/r.height-.5
+  gsap.to(el,{transformPerspective:900,rotateX:-y*17,rotateY:x*21,scale:1.025,duration:.42,ease:'power3.out',overwrite:true})
+ })
+ target.addEventListener('pointerleave',()=>gsap.to(el,{rotateX:0,rotateY:0,scale:1,duration:.8,ease:'elastic.out(1,.68)',overwrite:true,clearProps:'transform'}))
+}
+for(const summary of document.querySelectorAll('#about summary')){
+ summary.onclick=e=>{
+  if(motion.matches)return
+  e.preventDefault()
+  const el=summary.parentNode
+  const open=el.dataset.open!=='true'
+  el.dataset.open=String(open)
+  const start=el.getBoundingClientRect().height
+  gsap.killTweensOf(el,'height')
+  el.style.height='';el.open=open
+  const end=el.getBoundingClientRect().height
+  el.open=true
+  gsap.fromTo(el,{height:start},{height:end,duration:.42,ease:'power3.inOut',onComplete:()=>{
+   el.open=open;el.style.height=''
+  }})
+ }
+}
+const modelReady=import('./kern.js').then(({mountKern})=>{
+  const desk=$('.peek')
+  const lazyDesk=new IntersectionObserver(([e])=>{
+   if(!e.isIntersecting)return
+   lazyDesk.disconnect()
+   if(!mountKern(desk,$('footer'),motion,true)){
+    const full=kern.querySelector('img').cloneNode()
+    full.className='still-kern';full.alt='';desk.append(full)
+    desk.onclick=()=>{
+     const show=desk.getAttribute('aria-pressed')!=='true'
+     desk.setAttribute('aria-pressed',String(show))
+     desk.setAttribute('aria-label',show?'Return Kern to his peeking pose':'Show Kern')
+     desk.querySelector('.prompt').textContent=show?'Tap to hide':'Tap Kern'
+    }
+   }
+  },{rootMargin:'250px'})
+  lazyDesk.observe(desk)
+  if(motion.matches)return
+  if(!mountKern(kern,home,motion))return
+  kern.style.transform=''
+  home.onpointermove=home.onpointerleave=null
+  $('.annotation em').innerHTML='Spin Kern <svg aria-hidden="true" class="mark-spin" width="24" height="14" viewBox="0 0 32 16" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M2 8h28M8 2 2 8l6 6m16-12 6 6-6 6"/></svg>'
+  $('.character').classList.add('interactive')
+ }).catch(()=>{kern.classList.remove('rendered')})
+for(const [i,letter] of [...word.querySelectorAll('b')].entries()){
+ const glyph=letter.querySelector('svg')
+ function play(){
+  if(motion.matches)return
+  gsap.killTweensOf(glyph)
+  const poses=[{rotation:-13,yPercent:-17},{rotateY:180,yPercent:-9},{scaleY:1.24,yPercent:-6},{rotation:15,scale:1.14},{scaleX:1.15,scaleY:.78},{rotation:-9,scale:1.16},{rotation:140,yPercent:-11},{rotationX:48,yPercent:-12},{rotation:18,yPercent:-14}]
+  gsap.timeline().to(glyph,{...poses[i],duration:.3,ease:'power2.out'}).to(glyph,{scaleX:1,scaleY:1,rotationX:0,rotationY:0,rotation:0,yPercent:0,duration:1.05,ease:'elastic.out(1,.4)',clearProps:'transform'})
+ }
+ letter.onpointerenter=e=>{if(e.pointerType==='mouse')play()}
+ letter.onpointerdown=play
+}
+
+const splash=$('#loading')
+if(splash&&!splash.hidden){
+ // Wait for the hero model and fallback. A slow connection must never lock the page.
+ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms))
+ const ready=Promise.allSettled([modelReady,kern.querySelector('img').decode(),document.fonts.ready,wait(1150)])
+ const finish=()=>{
+  if(!splash.isConnected){enterHome();return}
+  enterHome()
+  gsap.to(splash,{yPercent:-100,duration:.62,ease:'power3.inOut',onComplete:()=>splash.remove()})
+  gsap.to('.loader-art',{yPercent:75,scale:.8,duration:.5,ease:'power2.in'})
+ }
+ Promise.race([ready,wait(2950)]).then(finish)
+}else enterHome()
+
+// Both peeking poses use pupil motion within the original eye silhouettes.
+const faces=[...document.querySelectorAll('.gaze')]
+let pointer=null,gazeFrame=0
+function look(){
+ gazeFrame=0
+ if(!menu.open&&$('.peek').classList.contains('rendered'))return
+ const active=menu.open ? faces[0] : faces[1]
+ const r=active.getBoundingClientRect()
+ if(!r.width||r.top>innerHeight||r.bottom<0)return
+ for(const eye of active.children){
+  const box=eye.getBoundingClientRect()
+  const dx=pointer ? pointer.x-box.left-box.width*.5 : 0
+  const dy=pointer ? pointer.y-box.top-box.height*.51 : 0
+  const distance=Math.hypot(dx,dy,box.width*.95)
+  const x=dx/distance*69
+  const y=pointer ? dy/distance*59 : -30
+  eye.firstElementChild.style.transform='translate('+x+'%,'+y+'%)'
+ }
+}
+function scheduleLook(){if(!gazeFrame&&!motion.matches)gazeFrame=requestAnimationFrame(look)}
+function aim(e){pointer={x:e.clientX,y:e.clientY};scheduleLook()}
+function relax(){pointer=null;scheduleLook()}
+window.addEventListener('pointermove',aim,{passive:true})
+window.addEventListener('pointerdown',aim,{passive:true})
+document.documentElement.addEventListener('pointerleave',relax)
+window.addEventListener('blur',relax)
+window.addEventListener('resize',scheduleLook)
+window.addEventListener('scroll',scheduleLook,{passive:true})
+menu.addEventListener('close',scheduleLook)
+story()
+let previousY=scrollY,pending=false
+const ribbon=$('.tape textPath')
+function syncScroll(){
+ pending=false
+ if(!project.open&&!menu.open){
+  story()
+  if(Math.abs(previousY-scrollY)>5||scrollY<120){
+   tab.classList.toggle('away',scrollY>120&&scrollY>previousY)
+   previousY=scrollY
+  }
+  if(!motion.matches){
+   const distance=ribbon.closest('.tape').getBoundingClientRect()
+   if(distance.bottom>0&&distance.top<innerHeight){
+    ribbon.setAttribute('startOffset',-24+24*distance.bottom/(innerHeight+distance.height)+'%')
+   }
+  }
+ }
+}
+addEventListener('scroll',()=>{if(!pending){pending=true;requestAnimationFrame(syncScroll)}},{passive:true})
+syncScroll()
+
+
+import {setupCamera} from './camera.js'
+setupCamera()
