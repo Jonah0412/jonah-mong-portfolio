@@ -72,8 +72,12 @@ if((!location.hash || location.hash==='#home') && !matchMedia('(prefers-reduced-
 <section id="camera" aria-labelledby="camTitle">
  <div class="fan" aria-hidden="true"></div>
  <div class="scan-copy"><small>35 stickers &amp; 2 postcard sides</small><h2 id="camTitle">Kern in <i>AR.</i></h2>
- <p>Pick a sticker, even one you’ve already peeled off. Centre it in the camera and tap to play. Both sides of the postcard work too.</p>
- <a class="link" href="#scan">Open AR camera<svg aria-hidden="true" class="mark-link" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 21 20 4M4.5 4H20v15.5"/></svg></a></div>
+ <p>Centre one sticker or either side of the postcard in the camera. Tap the artwork to play.</p>
+ <div class="ar-actions">
+  <a class="link" href="#scan">Open AR camera<svg aria-hidden="true" class="mark-link" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 21 20 4M4.5 4H20v15.5"/></svg></a>
+  <a class="link ar-download" href="./downloads/Kern-Postcard-and-Stickers.pdf" download="Kern-Postcard-and-Stickers.pdf" aria-describedby="ar-file">Download PDF<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg></a>
+ </div>
+ <span id="ar-file">Both postcard sides + 3 sticker sheets · 2.3 MB</span></div>
 </section>
 <dialog id="scanner" aria-label="Kern AR camera">
  <div id="cam-stage">
