@@ -266,3 +266,11 @@ body #contact h1{font-size:15svh;margin:1svh 0}
 body #contact .peek{width:34svh}
 body #contact .social{margin:1svh 0}
 }
+
+#home,#content{scroll-margin-top:clamp(72px,6.6vw,118px)}
+#project:not([data-id=kke]) .close{border:1px solid var(--ink);background:var(--cream);color:var(--ink)}
+#project .close:hover{background:var(--lilac)}
+@media(max-width:720px){
+body #home .character{right:5vw}
+#collection.list .entry{min-height:82px}
+}
