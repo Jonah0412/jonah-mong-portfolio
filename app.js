@@ -2,11 +2,7 @@ import {gsap} from 'gsap'
 import Lenis from 'lenis'
 import {exhibit,activateExhibit} from './exhibits.js'
 const $=selector=>document.querySelector(selector)
-const projects=[
- {id:'kke',name:'KKE Cleaning Services',kind:'Client website',role:'Research, UI/UX, development & launch',url:'259867877/KKE-Cleaning-Services-Website-UIUX-Design',headline:'A first website for a local business.',intro:'KKE has cleaned homes, factories and offices around Seremban since 2007. A referral could give someone a phone number, but where could they see the work? For my final-year project I took the company’s first official site from Figma to launch.',sections:[
- ['Who is visiting?','An office manager needs to check scope and scheduling. A homeowner might just want to know what a post-renovation clean includes. I grouped the work into five services so both can start with the space they recognise.',['caseba5','case616']],
- ['Show the difference.','I kept the original logo and paired deep blue with lime green. Visitors can filter the work by site type and drag a comparison slider to explore a before-and-after example.',['case276','case9f9']],
- ['Ask for a quote.','The form asks about the site first, then the schedule and contact details. PHP records the enquiry for follow-up. A WhatsApp link gives people a quicker way to ask a question. I built the responsive pages in HTML, CSS and JavaScript and deployed them on KKE’s own domain.',['case478']]]},
+const assignments=[
  {id:'reel',name:'Showreel',kind:'Motion design',role:'Design, animation & editing',url:'254520419/Showreel-MONG-FOO-YUEN',headline:'Thirty seconds in motion.',intro:'I cut together advertising, product studies and web interfaces. Each cut gives the eye a new place to land, from a headline to a product to a small movement on a screen.',video:'showreel',sections:[['From frame to frame','A fast edit can hide small details. Here are two stills to pause on.',['@showreel-a','@showreel-b']]]},
  {id:'photo',name:'Portrait Photography',kind:'Photography',role:'Art direction, photography & retouching',url:'248386559/Portrait-Photography',headline:'Off the air.',intro:'A television and a radio became my studio props. I used the hard edges of the old electronics to frame the softer lines of the pose, then let the cables run out of shot.',sections:[['The studio series','Changing the camera height and the direction of the gaze shifts the relationship between the person and the props.',['@photo-b','@photo-c']]]},
  {id:'ps',name:'The Evolution of Play',kind:'Motion graphics',role:'Student concept · Research & animation',url:'255918003/PlayStation-The-Evolution-of-Play',headline:'A timeline you can play.',intro:'For this PlayStation motion study, I traced the changes in console design from one generation to the next. The familiar controller symbols tie the sequence together.',sections:[['A colour for each era','I pulled colour cues from each console generation and arranged the reveals chronologically in After Effects.',['artf4030','art395bf']]]},
@@ -16,13 +12,32 @@ const projects=[
  {id:'surreal',name:'Surreal Dreamscape',kind:'Digital imaging',role:'Concept, sketching & compositing',url:'230475915/SURREAL-DREAMSCAPE',headline:'Gravity takes a day off.',intro:'I started with the idea of floating islands, then collected fragments of landscapes that could share one sky. The challenge was making impossible distances feel believable.',sections:[['Making the landscape','A rough sketch placed the islands. Matching the direction of the light and the scale of the waterfalls helped the individual photographs sit together.',['art9c0e5','art9dfb8']]]},
  {id:'mwc',name:'Mobile World Congress',kind:'Kinetic type',role:'Student concept · After Effects',url:'219263647/Mobile-World-Congress-%28MWC%29',headline:'Type in motion.',intro:'A 30-second vertical typography piece about technology and connection. I used the tall proportions of a phone screen to make words stack, spin and slide into place.',video:'mwc',sections:[['Setting the pace','The soft gradients hold still long enough for each change in the lettering to register.',['@mwc-a','@mwc-b']]]}
 ]
+const kke={id:'kke',name:'KKE Cleaning Services',kind:'Client website',role:'Research, UI/UX, development & launch',url:'259867877/KKE-Cleaning-Services-Website-UIUX-Design',headline:'A first website for a local business.',intro:'KKE has cleaned homes, factories and offices around Seremban since 2007. A referral could give someone a phone number, but where could they see the work? For my final-year project I took the company’s first official site from Figma to launch.',sections:[
+ ['Who is visiting?','An office manager needs to check scope and scheduling. A homeowner might just want to know what a post-renovation clean includes. I grouped the work into five services so both can start with the space they recognise.',['caseba5','case616']],
+ ['Show the difference.','I kept the original logo and paired deep blue with lime green. Visitors can filter the work by site type and drag a comparison slider to explore a before-and-after example.',['case276','case9f9']],
+ ['Ask for a quote.','The form asks about the site first, then the schedule and contact details. PHP records the enquiry for follow-up. A WhatsApp link gives people a quicker way to ask a question. I built the responsive pages in HTML, CSS and JavaScript and deployed them on KKE’s own domain.',['case478']]]}
+// Build both Work views from the same entries as the sector directory.
+const freelance = Array.from(document.querySelectorAll('#site-list li'), entry => {
+ const art = entry.querySelector('.web-art')
+ const link = entry.querySelector('a')
+ const sector = {property:'Property', business:'Business & services', lifestyle:'Lifestyle & media'}[entry.dataset.sector]
+ return {
+  id:art.dataset.project, name:entry.querySelector('.web-caption > span').textContent,
+  kind:'Freelance website', sector, cover:art.querySelector('img').src,
+  website:link?.href, original:link ? './clients/'+art.dataset.id+'.webp' : null
+ }
+})
+const clients=[kke,...freelance]
+const projects=[...assignments,...clients]
+let selection=projects
 const media=key=>key.startsWith('+')?'./folio/'+key.slice(1)+'.webp':key.startsWith('@')?'./assets/'+key.slice(1)+'.webp':'./media/'+key+'.webp'
 const covers={mwc:'@mwc-b',type:'@typeplay-a',ps:'+console',mulut:'arta40b5',surreal:'+dream1',style:'+shell2',photo:'@photo-b'}
-const cover=p=>media(covers[p.id]||p.id)
+const cover=p=>p.cover || media(covers[p.id]||p.id)
 const image=(key,desc)=>'<img loading="lazy" src="'+media(key)+'" alt="'+desc+'">'
 const path=p=>'#work/'+p.id
 const num=i=>String(i+1).padStart(2,'0')
-const count=projects.length, wrap=n=>(n+count)%count
+let count=selection.length
+const wrap=n=>((n%count)+count)%count
 const motion=matchMedia('(prefers-reduced-motion: reduce)')
 const title=document.title
 function fit(){}
@@ -49,7 +64,7 @@ kern.onpointermove=e=>{if(!drag)return
 kern.onlostpointercapture=()=>{drag=null;kern.style.transition='transform .68s cubic-bezier(.2,1.55,.35,1)';kern.style.transform=''}
 kern.onclick=()=>{if(!motion.matches)kern.firstElementChild.animate([{transform:'rotate(0deg)'},{transform:'translateY(-18%) rotate(-15deg)',offset:.32},{transform:'translateY(2%) rotate(7deg)',offset:.72},{transform:'rotate(0deg)'}],{duration:620,easing:'ease-in-out'})}
 
-const deck=$('#deck'),dots=$('#dots'),index=$('#index'),gallery=$('#gallery')
+const deck=$('#deck'),seek=$('#seek-work'),index=$('#index'),gallery=$('#gallery')
 // Native touch scrolling, eased wheel motion, and regular hash links.
 let smooth=null
 function smoothMode(){
@@ -153,18 +168,47 @@ project.addEventListener('scroll',()=>{
 
 let current=0,block=false,swipe=null,wheelTimer=0
 const rail={position:0,spread:0}
-const cardList=[]
+let cardList=[]
 const loopDistance=d=>d-Math.round(d/count)*count
 projects.forEach((p,i)=>{
  const slide=document.createElement('a')
  slide.className='slide';slide.href=path(p);slide.dataset.id=p.id;slide.draggable=false
  slide.innerHTML='<img draggable="false" src="'+cover(p)+'" alt="'+p.name+'">'
- slide.onclick=e=>{if(block||i!==current){e.preventDefault();if(!block)select(i)}}
- deck.append(slide);cardList.push(slide)
- const dot=document.createElement('button')
- dot.setAttribute('aria-label','Show '+p.name);dot.onclick=()=>select(i);dots.append(dot)
- index.insertAdjacentHTML('beforeend','<a href="'+path(p)+'">'+image(covers[p.id]||p.id,'')+'<small>'+num(i)+' / '+p.kind+'</small><span>'+p.name+'<svg aria-hidden="true" class="mark-link" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 21 20 4M4.5 4H20v15.5"/></svg></span></a>')
+ slide.onclick=e=>{
+  const position=selection.indexOf(p)
+  if(block||position!==current){e.preventDefault();if(!block)select(position)}
+ }
+ deck.append(slide)
+ index.insertAdjacentHTML('beforeend','<a href="'+path(p)+'"><img loading="lazy" src="'+cover(p)+'" alt=""><small>'+num(i)+' / '+p.kind+'</small><span>'+p.name+'<svg aria-hidden="true" class="mark-link" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 21 20 4M4.5 4H20v15.5"/></svg></span></a>')
 })
+const groupButtons=[...document.querySelectorAll('.work-switch button')]
+function filterWork(group){
+ clearTimeout(wheelTimer)
+ gsap.killTweensOf(rail,'position')
+ block=false;swipe=null;rail.position=0
+ deck.classList.remove('grabbing')
+ selection=group==='assignment'?assignments:group==='client'?clients:projects
+ count=selection.length
+ seek.max=count
+ $('#work-total').textContent='('+num(count-1)+')'
+ for(const button of groupButtons)button.setAttribute('aria-pressed',button.dataset.work===group)
+ cardList=[]
+ projects.forEach((p,i)=>{
+  const slide=deck.children[i],item=index.children[i]
+  const position=selection.indexOf(p)
+  slide.hidden=item.hidden=position<0
+  if(position<0)return
+  cardList.push(slide)
+  item.querySelector('small').textContent=num(position)+' / '+p.kind
+ })
+ label(0,false);paintDeck()
+}
+for(const button of groupButtons)button.onclick=()=>filterWork(button.dataset.work)
+seek.oninput=()=>{
+ gsap.killTweensOf(rail,'position')
+ rail.position=Number(seek.value)-1
+ label(rail.position,false);paintDeck()
+}
 function paintDeck(){
  for(let j=0;j<count;j++){
   const d=loopDistance(j-rail.position),dist=Math.abs(d),s=cardList[j]
@@ -182,13 +226,16 @@ function paintDeck(){
 function label(i,animate=true){
  const previous=current
  current=wrap(i)
- const p=projects[current]
+ const p=selection[current]
  cardList.forEach((s,j)=>{
   const active=current===j
   s.classList.toggle('active',active);s.tabIndex=active?0:-1;s.setAttribute('aria-hidden',!active)
-  dots.children[j].setAttribute('aria-current',active)
+
  })
- $('#category').textContent=num(current)+' / 09    —    '+p.kind
+ seek.value=current+1
+ seek.setAttribute('aria-valuetext',p.name+', '+(current+1)+' of '+count)
+ seek.style.setProperty('--progress',100*current/(count-1)+'%')
+ $('#category').textContent=num(current)+' / '+num(count-1)+'    —    '+p.kind
  $('#selected').href=path(p);$('#selected').textContent=p.name
  if(animate&&previous!==current&&!motion.matches){
   gsap.fromTo('.controls h3,#category',{y:12,opacity:.3},{y:0,opacity:1,duration:.36,ease:'power3.out',overwrite:true,stagger:.035})
@@ -202,11 +249,11 @@ function select(i){
  if(motion.matches){rail.position=to;paintDeck();return}
  gsap.to(rail,{position:to,duration:.76,ease:'power3.out',onUpdate:paintDeck})
 }
-label(0,false);paintDeck()
+filterWork('all')
 $('#prev').onclick=()=>select(current-1)
 $('#next').onclick=()=>select(current+1)
 document.addEventListener('keydown',e=>{
- if(menu.open||project.open||gallery.hidden||!['ArrowLeft','ArrowRight'].includes(e.key))return
+ if(e.target===seek||menu.open||project.open||gallery.hidden||!['ArrowLeft','ArrowRight'].includes(e.key))return
  const box=gallery.getBoundingClientRect()
  if(box.top<innerHeight*.65&&box.bottom>innerHeight*.35){
   e.preventDefault();select(current+(e.key==='ArrowRight'?1:-1))
@@ -265,24 +312,39 @@ deck.addEventListener('wheel',e=>{
 $('#mode').onclick=()=>{
  gallery.hidden=!gallery.hidden;index.hidden=!gallery.hidden
  $('#mode').innerHTML=gallery.hidden?'<span class="gridicon">◫</span> View gallery':'<span class="gridicon">⊞</span> View index'
- if(!motion.matches)gsap.fromTo(gallery.hidden?'#index a':'#gallery',{y:40,opacity:0,rotationX:12},{y:0,opacity:1,rotationX:0,duration:.68,stagger:.045,ease:'power3.out',clearProps:'transform,opacity',overwrite:true})
+ if(!motion.matches)gsap.fromTo(gallery.hidden?'#index a:not([hidden])':'#gallery',{y:40,opacity:0,rotationX:12},{y:0,opacity:1,rotationX:0,duration:.68,stagger:.045,ease:'power3.out',clearProps:'transform,opacity',overwrite:true})
 }
 
 function show(p){
  const switching=project.open
  still()
  project.dataset.id=p.id
- const i=projects.indexOf(p),next=projects[wrap(i+1)]
+ const sequence=selection.includes(p)?selection:projects
+ const i=sequence.indexOf(p),nextIndex=(i+1)%sequence.length,next=sequence[nextIndex]
  document.title=p.name+' — Jonah Mong'
  project.setAttribute('aria-label',p.name)
- if(p.id!=='kke'){
+ if(p.cover){
+  const action=p.website
+   ? '<a class="link" target="_blank" rel="noopener noreferrer" href="'+p.website+'">Visit website<svg aria-hidden="true" class="mark-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 21 20 4M4 4h16v16"/></svg></a>'
+   : '<small>Website currently unavailable</small>'
+  const caption=p.original?'Artwork from the client website':'AI-generated concept image'
+  detail.innerHTML=`<div class="feature client-view">
+   <div class="client-lead">
+    <div><small>${num(i)} / ${num(sequence.length-1)} &nbsp; · &nbsp; ${p.kind}</small>
+    <h2>${p.name}</h2><p>${p.sector}</p>${action}</div>
+    <figure><button class="enlarge" aria-label="Enlarge ${p.name} image"><img src="${p.original||p.cover}" alt="${p.name} — ${caption}"></button>
+    <figcaption>${caption}</figcaption></figure>
+   </div>
+   <div class="endnote"><a href="${path(next)}"><small>Next project</small>${next.name} →</a></div>
+  </div>`
+ }else if(p.id!=='kke'){
   detail.innerHTML=exhibit(p,next,media)
   activateExhibit(detail,project,motion)
- }else detail.innerHTML='<div class="meta">'+num(i)+' / '+num(count-1)+' &nbsp; · &nbsp; '+p.kind+'</div><h2>'+p.name+'</h2><div class="lead">'+image(p.id==='kke'?'case1b8':p.id,p.name+' cover')+'<div><small>'+p.role+'</small><h3 style="margin-top:.45em">'+p.headline+'</h3><p>'+p.intro+'</p>'+
+ }else detail.innerHTML='<div class="meta">'+num(i)+' / '+num(sequence.length-1)+' &nbsp; · &nbsp; '+p.kind+'</div><h2>'+p.name+'</h2><div class="lead">'+image(p.id==='kke'?'case1b8':p.id,p.name+' cover')+'<div><small>'+p.role+'</small><h3 style="margin-top:.45em">'+p.headline+'</h3><p>'+p.intro+'</p>'+
  (p.id==='kke'?'<a class="link" href="https://kkecleaningservice.com/" target="_blank" rel="noopener">Visit website<svg aria-hidden="true" class="mark-link" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 21 20 4M4.5 4H20v15.5"/></svg></a>':'')+
  '<a class="link external" href="https://www.behance.net/gallery/'+p.url+'" target="_blank" rel="noopener">Behance<svg aria-hidden="true" class="mark-link" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 21 20 4M4.5 4H20v15.5"/></svg></a></div></div>'+
  p.sections.map(([name,copy,keys])=>'<div class="note"><h3>'+name+'</h3><p>'+copy+'</p></div><div class="frames">'+keys.map((key,j)=>'<button class="enlarge" aria-label="Enlarge '+name+' image '+(j+1)+'">'+image(key,p.name+' · '+name+' — '+(j+1))+'</button>').join('')+'</div>').join('')+
- '<a class="nextcase" href="'+path(next)+'"><small>Next project / '+num(wrap(i+1))+'</small>'+next.name+'<svg aria-hidden="true" class="mark-link" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 21 20 4M4.5 4H20v15.5"/></svg></a>'
+ '<a class="nextcase" href="'+path(next)+'"><small>Next project / '+num(nextIndex)+'</small>'+next.name+'<svg aria-hidden="true" class="mark-link" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 21 20 4M4.5 4H20v15.5"/></svg></a>'
  if(p.id==='kke')attachComparison()
  if(!project.open)project.showModal()
  progress.style.transform='scaleX(0)'
