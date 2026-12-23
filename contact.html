@@ -3,8 +3,325 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#010736">
 <title>Contact — Jonah Mong</title>
-<meta http-equiv="refresh" content="0; url=./#contact">
+<meta name="description" content="Jonah Mong, a web and interaction designer based in Kajang, Malaysia. Explore KKE Cleaning Services, motion graphics, illustration and photography.">
+<meta property="og:image" content="https://jonah0412.github.io/jonah-mong-portfolio/media/kke.webp">
+<link rel="icon" type="image/jpeg" href="./prints/face.jpg">
+<link rel="apple-touch-icon" href="./prints/face.jpg">
+<link rel="preload" as="image" href="./prints/word.jpg">
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./edition.css">
+<link rel="stylesheet" href="./collections.css">
+<link rel="stylesheet" href="./redesign.css">
+<script type="module" src="./collections.js"></script>
+<script type="module" src="./app.js"></script>
 </head>
-<body style="background:#010736;color:#fcf1d0"><a style="color:inherit" href="./#contact">Contact — Jonah Mong</a></body>
+<body data-page="contact" id="top">
+<div id="loading" role="status" aria-label="Loading Jonah Mong’s portfolio" hidden>
+ <div class="loader-art" aria-hidden="true">
+  <div class="loading-mark"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div>
+  <div class="loader-caption">Jonah Mong <i>Portfolio</i></div>
+  <div class="loader-line"></div>
+ </div>
+</div>
+<script data-start>
+// Preserve older portfolio and exhibition QR links on the new page structure.
+const currentPage=document.body.dataset.page
+const oldHash=location.hash
+if(currentPage==='home' && /^#(work(?:\/|$)|freelance$|kartun$)/.test(oldHash)) location.replace('./work.html'+oldHash)
+if(currentPage==='home' && oldHash==='#about') location.replace('./about.html')
+if(currentPage==='home' && oldHash==='#contact') location.replace('./contact.html')
+// A query link also works in link-in-bio apps that discard fragments.
+if(!location.hash && new URLSearchParams(location.search).get('ar')==='1'){
+ history.replaceState(history.state,'',location.pathname+location.search+'#scan')
+}
+if(currentPage==='home' && (!location.hash || location.hash==='#home') && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+ const splash=document.getElementById('loading')
+ splash.hidden=false
+ setTimeout(()=>splash.remove(),4500)
+}
+</script>
+<a class="skip" href="#page-content">Skip to content</a>
+<button id="tab" aria-controls="menu" aria-expanded="false"><span>Menu</span><svg viewBox="0 0 30 24" width="24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 0v21M5 11l10 10 10-10"/></svg></button>
+<dialog id="menu" aria-label="Navigation">
+<button class="close" aria-label="Close menu">×</button>
+<nav aria-label="Main pages">
+<a href="./index.html" data-nav="home"><small>01</small> Home <span>↗</span></a>
+<a href="./work.html" data-nav="work"><small>02</small> Work <span>↗</span></a>
+<a href="./about.html" data-nav="about"><small>03</small> About <span>↗</span></a>
+<a href="./contact.html" data-nav="contact"><small>04</small> Contact <span>↗</span></a>
+<a class="menu-ar" href="./index.html#camera">Kern AR <span>↗</span></a>
+</nav>
+<div class="menu-kern" aria-hidden="true"><div class="menu-face"><img src="./media/peek.webp" alt=""><span class="gaze" aria-hidden="true"><span class="eye"><span></span></span><span class="eye"><span></span></span></span></div></div>
+<div class="sill" aria-hidden="true"><small>Jonah Mong &nbsp; ©2026</small><span><svg aria-hidden="true" class="mark-star" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 1v22M1 12h22M4.22 4.22l15.56 15.56m0-15.56L4.22 19.78"/></svg></span></div>
+</dialog>
+<header class="page-header"><a class="brand" href="./index.html" aria-label="Jonah Mong home"><img src="./prints/face.jpg" alt="" width="220" height="211"></a><a class="page-word" href="./index.html">Jonah Mong</a></header>
+<main id="page-content">
+<section id="home">
+<header><a class="brand" href="./index.html" aria-label="Jonah Mong home"><img src="./prints/face.jpg" width="220" height="211" fetchpriority="high" decoding="sync" draggable="false" alt=""></a></header>
+<h1 aria-label="Jonah Mong"><span><b style="width:27.1845%;aspect-ratio:140/139"><svg viewBox="7 13 140 139" aria-hidden="true"><clipPath id="letter0"><path clip-rule="evenodd" d="M95 14 C60 14 53 35 65 51 Q70 55 75 59 Q82 110 55 87 C40 71 13 79 9 109 Q5 151 64 150 C112 152 129 131 133 109 L145 53 Q151 11 106 14Z"/></clipPath><image href="./prints/word.jpg" width="568" height="302" preserveAspectRatio="none" clip-path="url(#letter0)"/></svg></b><b style="width:22.1359%;aspect-ratio:114/114"><svg viewBox="132 38 114 114" aria-hidden="true"><clipPath id="letter1"><path clip-rule="evenodd" d="M189 39 C223 39 246 55 244 95 Q244 151 190 150 Q129 149 133 105 Q136 42 189 39Z M191 86 A10 11 0 1 0 191 108 A10 11 0 1 0 191 86"/></clipPath><image href="./prints/word.jpg" width="568" height="302" preserveAspectRatio="none" clip-path="url(#letter1)"/></svg></b><b style="width:21.5534%;aspect-ratio:111/114"><svg viewBox="239 38 111 114" aria-hidden="true"><clipPath id="letter2"><path clip-rule="evenodd" d="M240 66 C244 40 276 34 286 55 C302 28 350 37 349 73 L345 129 C342 156 294 154 297 130 L302 102 C303 89 289 91 288 106 L288 132 C287 157 235 155 240 128 Q251 101 240 66Z"/></clipPath><image href="./prints/word.jpg" width="568" height="302" preserveAspectRatio="none" clip-path="url(#letter2)"/></svg></b><b style="width:21.5534%;aspect-ratio:111/118"><svg viewBox="344 34 111 118" aria-hidden="true"><clipPath id="letter3"><path clip-rule="evenodd" d="M349 70 C353 27 443 21 449 67 L454 129 Q455 150 434 150 Q415 150 411 139 Q380 161 354 141 Q337 127 350 95 Q361 74 408 78 Q403 62 368 81 Q345 91 349 70Z M400 99 C388 99 382 116 393 116 C405 116 415 97 400 99"/></clipPath><image href="./prints/word.jpg" width="568" height="302" preserveAspectRatio="none" clip-path="url(#letter3)"/></svg></b><b style="width:23.4951%;aspect-ratio:121/141"><svg viewBox="440 12 121 141" aria-hidden="true"><clipPath id="letter4"><path clip-rule="evenodd" d="M442 47 C436 8 504 1 498 43 L495 62 C515 34 561 47 559 104 L559 126 C557 157 503 157 506 132 L506 106 Q501 91 497 104 L500 133 C502 155 454 153 454 139 L449 66Z"/></clipPath><image href="./prints/word.jpg" width="568" height="302" preserveAspectRatio="none" clip-path="url(#letter4)"/></svg></b></span><span><b style="width:35.5340%;aspect-ratio:183/138"><svg viewBox="13 150 183 138" aria-hidden="true"><clipPath id="letter5"><path clip-rule="evenodd" d="M15 250 L25 201 Q27 153 61 153 Q95 148 112 194 Q126 153 154 152 Q199 150 195 192 L192 215 Q176 235 192 260 Q193 287 160 286 Q130 285 133 263 L136 231 L119 259 Q107 276 92 260 L80 230 L79 264 C77 299 5 291 15 250Z"/></clipPath><image href="./prints/word.jpg" width="568" height="302" preserveAspectRatio="none" clip-path="url(#letter5)"/></svg></b><b style="width:24.0777%;aspect-ratio:124/119"><svg viewBox="184 167 124 119" aria-hidden="true"><clipPath id="letter6"><path clip-rule="evenodd" d="M249 169 C324 167 328 282 247 284 C166 284 166 167 249 169Z M248 214 C231 214 230 235 247 236 C264 236 267 214 248 214Z"/></clipPath><image href="./prints/word.jpg" width="568" height="302" preserveAspectRatio="none" clip-path="url(#letter6)"/></svg></b><b style="width:24.2718%;aspect-ratio:125/120"><svg viewBox="301 166 125 120" aria-hidden="true"><clipPath id="letter7"><path clip-rule="evenodd" d="M303 193 Q303 166 331 168 Q348 166 352 186 Q369 159 403 173 Q425 183 424 227 L423 265 C422 290 365 288 367 265 L370 234 Q370 219 360 224 Q353 224 355 265 C355 291 298 287 302 263 Q312 221 303 193Z"/></clipPath><image href="./prints/word.jpg" width="568" height="302" preserveAspectRatio="none" clip-path="url(#letter7)"/></svg></b><b style="width:24.6602%;aspect-ratio:127/131"><svg viewBox="421 161 127 131" aria-hidden="true"><clipPath id="letter8"><path clip-rule="evenodd" d="M423 199 Q448 147 503 169 C510 157 553 160 546 193 L541 245 C537 302 436 300 424 269 C421 247 436 241 448 248 Q489 264 503 235 Q469 262 425 231Z M484 198 C468 198 465 213 483 213 C498 213 503 198 484 198Z"/></clipPath><image href="./prints/word.jpg" width="568" height="302" preserveAspectRatio="none" clip-path="url(#letter8)"/></svg></b></span></h1>
+<div class="hero-light" aria-hidden="true"></div><div class="intro"><div class="spark" aria-hidden="true"><svg aria-hidden="true" class="mark-star" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 1v22M1 12h22M4.22 4.22l15.56 15.56m0-15.56L4.22 19.78"/></svg></div><p>Web &amp; interaction<br>designer based in<br>Malaysia.</p></div>
+<div class="character"><button id="kern" aria-label="Bounce Kern, my checkerboard mascot"><img fetchpriority="high" src="./media/kern.webp" draggable="false" alt="Kern, a checkerboard character with lavender shoes"></button></div>
+<div class="annotation"><em>Hey, I’m Kern!</em><svg viewBox="0 0 162 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M150 6C139 35 79 61 78 33S124 33 83 49Q52 63 7 30M7 30l6 23M7 30l25-1"/></svg></div>
+<div class="baseline"><a href="./work.html" class="explore"><b>↓</b> Explore work</a><a class="watch" href="./work.html#work/reel"><b><svg aria-hidden="true" class="mark-play" width="16" height="18" viewBox="0 0 16 18" fill="currentColor"><path d="M2 1.7Q2 .7 3 1.3L15 8.5Q15.9 9 15 9.5L3 16.7Q2 17.3 2 16.3Z"/></svg></b> Play showreel</a></div>
+</section>
+<section class="home-selection"><div class="selection-head"><h2>Made to <i>move.</i></h2><a class="link" href="./work.html">All 32 projects ↗</a></div>
+<div class="selection-grid"><a href="./work.html#work/reel"><img loading="lazy" src="./folio/showreel-still.webp" alt="Motion showreel still"><span>Showreel <small>Motion</small></span></a><a href="./work.html#work/ps"><img loading="lazy" src="./folio/console.webp" alt="PlayStation motion graphics"><span>The Evolution of Play <small>Motion</small></span></a><a href="./work.html#work/kke"><img loading="lazy" src="./media/case9f9.webp" alt="KKE website design"><span>KKE Cleaning Services <small>Web & UI/UX</small></span></a></div></section>
+<section id="work" aria-labelledby="workTitle">
+<div class="workhead"><h2 id="workTitle">Selected <i>work</i><sup id="work-total">(32)</sup></h2><button id="mode"><span class="gridicon">⊞</span> <span>View index</span></button></div>
+<div class="work-switch" role="group" aria-label="Filter selected work">
+  <button type="button" data-work="all" aria-pressed="true">All <sup>32</sup></button>
+  <button type="button" data-work="assignment" aria-pressed="false">Assignments <sup>08</sup></button>
+  <button type="button" data-work="client" aria-pressed="false">Client websites <sup>24</sup></button>
+</div>
+<div id="gallery" role="region" aria-label="Selected projects" aria-roledescription="carousel">
+<div id="deck"></div>
+<div class="controls"><button id="prev" aria-label="Previous project">←</button><div aria-live="polite" aria-atomic="true"><div id="category"></div><h3><a id="selected"></a></h3></div><button id="next" aria-label="Next project">→</button></div>
+<div id="dots"><input type="range" min="1" max="32" value="1" aria-label="Choose project" id="seek-work"></div>
+</div>
+<div id="index" hidden></div>
+<p class="work-credit">Freelance website covers use AI-generated concept images.</p>
+</section>
+<article class="highlight"><div><small>01 / Client website</small><h2>From word of<br>mouth to <i>web.</i></h2><p>KKE Cleaning Services grew through referrals from customers in Seremban. I designed and built their first website so people could see their work and ask for a quote.</p><a href="#work/kke" class="link">Read the case study<svg aria-hidden="true" class="mark-link" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 21 20 4M4.5 4H20v15.5"/></svg></a></div><a href="#work/kke" class="board"><img src="./media/case9f9.webp" loading="lazy" alt="KKE design board with a desktop website, phones and company identity"></a></article>
+<section class="maintenance" id="freelance" aria-labelledby="freelance-title">
+<small>02 / Client website support</small>
+<div><h2 id="freelance-title">Freelance<br>website <i>work.</i></h2><p>I also work on existing WordPress sites. I use Elementor to adjust page layouts, update content and fix spacing on mobile after client feedback.</p></div>
+<div class="mini"><small>Responsive layout demo</small><div class="screen"><div><b>JM</b><span>● ● ●</span></div><div><span>One design.<br>Two sizes.</span><i></i></div></div><button id="device" class="link" aria-pressed="false">Try mobile view</button></div>
+<div class="web-directory">
+  <p class="concept-note">AI-generated covers illustrate each business. Visit the sites to see the original designs.</p>
+  <div class="web-filters" role="group" aria-label="Filter freelance websites">
+    <button type="button" data-filter="all" aria-pressed="true" aria-controls="site-list">All <sup>23</sup></button>
+    <button type="button" data-filter="property" aria-pressed="false" aria-controls="site-list">Property <sup>07</sup></button>
+    <button type="button" data-filter="business" aria-pressed="false" aria-controls="site-list">Business &amp; services <sup>09</sup></button>
+    <button type="button" data-filter="lifestyle" aria-pressed="false" aria-controls="site-list">Lifestyle &amp; media <sup>07</sup></button>
+  </div>
+  <ul id="site-list">
+    <li data-sector="property">
+      <a href="https://tuanstraitsresidence.com/" target="_blank" rel="noopener noreferrer" class="web-entry">
+        <span class="web-art" data-id="0" data-project="tuan-straits-residence"><img loading="lazy" decoding="async" src="./covers/tuan-straits-residence.webp" alt=""></span>
+        <span class="web-caption"><span>Tuan Straits Residence</span><small>Visit site <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21 20 4M4 4h16v16"/></svg></small></span>
+      </a>
+    </li>
+    <li data-sector="business">
+      <a href="https://fukutechindustrial.com/" target="_blank" rel="noopener noreferrer" class="web-entry">
+        <span class="web-art" data-id="8" data-project="fuku-tech-industrial"><img loading="lazy" decoding="async" src="./covers/fuku-tech-industrial.webp" alt=""></span>
+        <span class="web-caption"><span>Fuku Tech Industrial</span><small>Visit site <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21 20 4M4 4h16v16"/></svg></small></span>
+      </a>
+    </li>
+    <li data-sector="lifestyle">
+      <a href="https://wpstudio123.com/" target="_blank" rel="noopener noreferrer" class="web-entry">
+        <span class="web-art" data-id="22" data-project="wp-studio123"><img loading="lazy" decoding="async" src="./covers/wp-studio123.webp" alt=""></span>
+        <span class="web-caption"><span>WP Studio123</span><small>Visit site <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21 20 4M4 4h16v16"/></svg></small></span>
+      </a>
+    </li>
+    <li data-sector="lifestyle">
+      <a href="https://mdailynailstudio.com/" target="_blank" rel="noopener noreferrer" class="web-entry">
+        <span class="web-art" data-id="18" data-project="mdaily-nail-studio"><img loading="lazy" decoding="async" src="./covers/mdaily-nail-studio.webp" alt=""></span>
+        <span class="web-caption"><span>MDaily Nail Studio</span><small>Visit site <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21 20 4M4 4h16v16"/></svg></small></span>
+      </a>
+    </li>
+    <li data-sector="business">
+      <a href="https://lcthomerenovation.com/" target="_blank" rel="noopener noreferrer" class="web-entry">
+        <span class="web-art" data-id="7" data-project="lct-home-renovation"><img loading="lazy" decoding="async" src="./covers/lct-home-renovation.webp" alt=""></span>
+        <span class="web-caption"><span>LCT Home Renovation</span><small>Visit site <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21 20 4M4 4h16v16"/></svg></small></span>
+      </a>
+    </li>
+    <li data-sector="property">
+      <a href="https://forestcity-mm2h.com/" target="_blank" rel="noopener noreferrer" class="web-entry">
+        <span class="web-art" data-id="5" data-project="forest-city-mm2h"><img loading="lazy" decoding="async" src="./covers/forest-city-mm2h.webp" alt=""></span>
+        <span class="web-caption"><span>Forest City MM2H</span><small>Visit site <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21 20 4M4 4h16v16"/></svg></small></span>
+      </a>
+    </li>
+    <li data-sector="property">
+      <a href="https://theaddressjohor.com/" target="_blank" rel="noopener noreferrer" class="web-entry">
+        <span class="web-art" data-id="1" data-project="the-address-johor-bahru"><img loading="lazy" decoding="async" src="./covers/the-address-johor-bahru.webp" alt=""></span>
+        <span class="web-caption"><span>The Address Johor Bahru</span><small>Visit site <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21 20 4M4 4h16v16"/></svg></small></span>
+      </a>
+    </li>
+    <li data-sector="property">
+      <a href="https://theiconicjohor.com/" target="_blank" rel="noopener noreferrer" class="web-entry">
+        <span class="web-art" data-id="2" data-project="the-iconic-johor"><img loading="lazy" decoding="async" src="./covers/the-iconic-johor.webp" alt=""></span>
+        <span class="web-caption"><span>The Iconic Johor</span><small>Visit site <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21 20 4M4 4h16v16"/></svg></small></span>
+      </a>
+    </li>
+    <li data-sector="property">
+      <a href="https://jblanded.com/" target="_blank" rel="noopener noreferrer" class="web-entry">
+        <span class="web-art" data-id="3" data-project="dart-nature-home"><img loading="lazy" decoding="async" src="./covers/dart-nature-home.webp" alt=""></span>
+        <span class="web-caption"><span>D’Art Nature Home</span><small>Visit site <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21 20 4M4 4h16v16"/></svg></small></span>
+      </a>
+    </li>
+    <li data-sector="property">
+      <a href="https://pj13condo.com/" target="_blank" rel="noopener noreferrer" class="web-entry">
+        <span class="web-art" data-id="4" data-project="pj13-condo"><img loading="lazy" decoding="async" src="./covers/pj13-condo.webp" alt=""></span>
+        <span class="web-caption"><span>PJ13 Condo</span><small>Visit site <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21 20 4M4 4h16v16"/></svg></small></span>
+      </a>
+    </li>
+    <li data-sector="property">
+      <a href="https://chlprop.com/" target="_blank" rel="noopener noreferrer" class="web-entry">
+        <span class="web-art" data-id="6" data-project="chl-prop"><img loading="lazy" decoding="async" src="./covers/chl-prop.webp" alt=""></span>
+        <span class="web-caption"><span>CHL Prop</span><small>Visit site <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21 20 4M4 4h16v16"/></svg></small></span>
+      </a>
+    </li>
+    <li data-sector="business">
+      <a href="https://wjprecisionmoulding.com/" target="_blank" rel="noopener noreferrer" class="web-entry">
+        <span class="web-art" data-id="9" data-project="wj-precision-moulding"><img loading="lazy" decoding="async" src="./covers/wj-precision-moulding.webp" alt=""></span>
+        <span class="web-caption"><span>WJ Precision Moulding</span><small>Visit site <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21 20 4M4 4h16v16"/></svg></small></span>
+      </a>
+    </li>
+    <li data-sector="business">
+      <a href="https://yonbengcoachbuilders.com/" target="_blank" rel="noopener noreferrer" class="web-entry">
+        <span class="web-art" data-id="10" data-project="yon-beng-coachbuilders"><img loading="lazy" decoding="async" src="./covers/yon-beng-coachbuilders.webp" alt=""></span>
+        <span class="web-caption"><span>Yon Beng Coachbuilders</span><small>Visit site <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21 20 4M4 4h16v16"/></svg></small></span>
+      </a>
+    </li>
+    <li data-sector="business">
+      <a href="https://mycarkeykarkeez.com/" target="_blank" rel="noopener noreferrer" class="web-entry">
+        <span class="web-art" data-id="12" data-project="my-car-key-karkeez"><img loading="lazy" decoding="async" src="./covers/my-car-key-karkeez.webp" alt=""></span>
+        <span class="web-caption"><span>My Car Key Karkeez</span><small>Visit site <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21 20 4M4 4h16v16"/></svg></small></span>
+      </a>
+    </li>
+    <li data-sector="business">
+      <a href="https://anthonytangip.com/" target="_blank" rel="noopener noreferrer" class="web-entry">
+        <span class="web-art" data-id="13" data-project="anthony-tang-ip"><img loading="lazy" decoding="async" src="./covers/anthony-tang-ip.webp" alt=""></span>
+        <span class="web-caption"><span>Anthony Tang IP</span><small>Visit site <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21 20 4M4 4h16v16"/></svg></small></span>
+      </a>
+    </li>
+    <li data-sector="business">
+      <a href="https://semenyihprinting.com/" target="_blank" rel="noopener noreferrer" class="web-entry">
+        <span class="web-art" data-id="14" data-project="semenyih-printing"><img loading="lazy" decoding="async" src="./covers/semenyih-printing.webp" alt=""></span>
+        <span class="web-caption"><span>Semenyih Printing</span><small>Visit site <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21 20 4M4 4h16v16"/></svg></small></span>
+      </a>
+    </li>
+    <li data-sector="business">
+      <a href="https://printlab88.com/" target="_blank" rel="noopener noreferrer" class="web-entry">
+        <span class="web-art" data-id="15" data-project="printlab88"><img loading="lazy" decoding="async" src="./covers/printlab88.webp" alt=""></span>
+        <span class="web-caption"><span>Printlab88</span><small>Visit site <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21 20 4M4 4h16v16"/></svg></small></span>
+      </a>
+    </li>
+    <li data-sector="business">
+      <div class="web-entry">
+        <span class="web-art" data-id="11" data-project="sewa-backhoe-kl-qs"><img loading="lazy" decoding="async" src="./covers/sewa-backhoe-kl-qs.webp" alt=""></span>
+        <span class="web-caption"><span>Sewa Backhoe KL QS</span><small>Link unavailable</small></span>
+      </div>
+    </li>
+    <li data-sector="lifestyle">
+      <a href="https://luloez1.com/" target="_blank" rel="noopener noreferrer" class="web-entry">
+        <span class="web-art" data-id="17" data-project="lulo-ez1"><img loading="lazy" decoding="async" src="./covers/lulo-ez1.webp" alt=""></span>
+        <span class="web-caption"><span>LULO EZ1</span><small>Visit site <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21 20 4M4 4h16v16"/></svg></small></span>
+      </a>
+    </li>
+    <li data-sector="lifestyle">
+      <div class="web-entry">
+        <span class="web-art" data-id="19" data-project="nattrim"><img loading="lazy" decoding="async" src="./covers/nattrim.webp" alt=""></span>
+        <span class="web-caption"><span>Nattrim</span><small>Link unavailable</small></span>
+      </div>
+    </li>
+    <li data-sector="lifestyle">
+      <a href="https://quarzscience.com/" target="_blank" rel="noopener noreferrer" class="web-entry">
+        <span class="web-art" data-id="20" data-project="quarz-science"><img loading="lazy" decoding="async" src="./covers/quarz-science.webp" alt=""></span>
+        <span class="web-caption"><span>Quarz Science</span><small>Visit site <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21 20 4M4 4h16v16"/></svg></small></span>
+      </a>
+    </li>
+    <li data-sector="lifestyle">
+      <a href="https://tharmonyweb.com/" target="_blank" rel="noopener noreferrer" class="web-entry">
+        <span class="web-art" data-id="21" data-project="trinity-harmony"><img loading="lazy" decoding="async" src="./covers/trinity-harmony.webp" alt=""></span>
+        <span class="web-caption"><span>Trinity Harmony</span><small>Visit site <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21 20 4M4 4h16v16"/></svg></small></span>
+      </a>
+    </li>
+    <li data-sector="lifestyle">
+      <a href="https://uka2026.com/" target="_blank" rel="noopener noreferrer" class="web-entry">
+        <span class="web-art" data-id="23" data-project="uka-2026"><img loading="lazy" decoding="async" src="./covers/uka-2026.webp" alt=""></span>
+        <span class="web-caption"><span>UKA 2026</span><small>Visit site <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21 20 4M4 4h16v16"/></svg></small></span>
+      </a>
+    </li>
+  </ul>
+  <div class="directory-foot"><small id="web-count" role="status"></small><button class="link" type="button" id="web-toggle" aria-controls="site-list" aria-expanded="false" hidden>Show all websites</button></div>
+</div>
+</section>
+<section id="kartun" aria-labelledby="kartun-title">
+  <div class="cartoon-heading">
+    <div><small>03 / 3D cartoon series</small><h2 id="kartun-title">Kaki <i>Kartun</i></h2></div>
+    <p>What if Mak’s selipar had a missile lock? Seven short cartoons put a twist on everyday life in Malaysia.</p>
+  </div>
+  <div class="reel-tools">
+    <a class="link" href="https://www.instagram.com/kakikartun.my/" target="_blank" rel="noopener noreferrer">@kakikartun.my <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21 20 4M4 4h16v16"/></svg></a>
+    <div><button aria-label="Previous episodes" aria-controls="episode-list" disabled><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12h19m-8-8 8 8-8 8"/></svg></button>
+    <button aria-label="Next episodes" aria-controls="episode-list"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12h19m-8-8 8 8-8 8"/></svg></button></div>
+  </div>
+  <ol id="episode-list" aria-label="Watch episodes on Instagram" data-lenis-prevent-touch>
+    <li><a href="https://www.instagram.com/kakikartun.my/reel/DgHjvSOTnQH/" target="_blank" rel="noopener noreferrer" aria-label="Watch episode 01 on Instagram, Mak’s selipar had a missile lock">
+      <img loading="lazy" decoding="async" src="./kartun/01.jpg" width="360" height="640" alt="">
+      <small>Episode 01 <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21 20 4M4 4h16v16"/></svg></small><span>Mak’s selipar had a missile lock</span>
+    </a></li>
+    <li><a href="https://www.instagram.com/kakikartun.my/reel/Df2A8YOh23f/" target="_blank" rel="noopener noreferrer" aria-label="Watch episode 02 on Instagram, All your wishes came true">
+      <img loading="lazy" decoding="async" src="./kartun/02.jpg" width="360" height="640" alt="">
+      <small>Episode 02 <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21 20 4M4 4h16v16"/></svg></small><span>All your wishes came true</span>
+    </a></li>
+    <li><a href="https://www.instagram.com/kakikartun.my/reel/DfyoLjtT-Ru/" target="_blank" rel="noopener noreferrer" aria-label="Watch episode 03 on Instagram, Mak can see your last seen">
+      <img loading="lazy" decoding="async" src="./kartun/03.jpg" width="360" height="640" alt="">
+      <small>Episode 03 <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21 20 4M4 4h16v16"/></svg></small><span>Mak can see your last seen</span>
+    </a></li>
+    <li><a href="https://www.instagram.com/kakikartun.my/reel/DfxW5XSTj8a/" target="_blank" rel="noopener noreferrer" aria-label="Watch episode 04 on Instagram, Durian uncle lets you taste everything">
+      <img loading="lazy" decoding="async" src="./kartun/04.jpg" width="360" height="640" alt="">
+      <small>Episode 04 <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21 20 4M4 4h16v16"/></svg></small><span>Durian uncle lets you taste everything</span>
+    </a></li>
+    <li><a href="https://www.instagram.com/kakikartun.my/reel/DfxSaKTzLl2/" target="_blank" rel="noopener noreferrer" aria-label="Watch episode 05 on Instagram, Your Grab driver rates you">
+      <img loading="lazy" decoding="async" src="./kartun/05.jpg" width="360" height="640" alt="">
+      <small>Episode 05 <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21 20 4M4 4h16v16"/></svg></small><span>Your Grab driver rates you</span>
+    </a></li>
+    <li><a href="https://www.instagram.com/kakikartun.my/reel/DfxCmEBTfzK/" target="_blank" rel="noopener noreferrer" aria-label="Watch episode 06 on Instagram, Pasar malam “satu RM10”">
+      <img loading="lazy" decoding="async" src="./kartun/06.jpg" width="360" height="640" alt="">
+      <small>Episode 06 <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21 20 4M4 4h16v16"/></svg></small><span>Pasar malam “satu RM10”</span>
+    </a></li>
+    <li><a href="https://www.instagram.com/kakikartun.my/reel/Dfw4VGTtBvX/" target="_blank" rel="noopener noreferrer" aria-label="Watch episode 07 on Instagram, First time at a mamak">
+      <img loading="lazy" decoding="async" src="./kartun/07.jpg" width="360" height="640" alt="">
+      <small>Episode 07 <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21 20 4M4 4h16v16"/></svg></small><span>First time at a mamak</span>
+    </a></li>
+  </ol>
+</section>
+<div class="tape" aria-hidden="true">
+<svg viewBox="0 0 1600 194" preserveAspectRatio="none">
+ <path id="ribbon" d="M-200 112 Q92 3 440 93 T1110 98 T1800 104" stroke="var(--cream)" fill="none" stroke-width="103"/>
+ <text dy="19"><textPath href="#ribbon" startOffset="-3%">Web design ✷ Interaction ✷ Motion ✷ Illustration ✷ Photography ✷ Web design ✷ Interaction ✷ Motion ✷</textPath></text>
+</svg></div>
+<section id="camera" aria-labelledby="camTitle">
+ <div class="fan" aria-hidden="true"></div>
+ <div class="scan-copy"><small>35 stickers &amp; 2 postcard sides</small><h2 id="camTitle">Kern in <i>AR.</i></h2>
+ <p>Centre one sticker or either side of the postcard in the camera. Tap the artwork to play.</p>
+ <div class="ar-actions">
+  <a class="link" href="#scan">Open AR camera<svg aria-hidden="true" class="mark-link" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 21 20 4M4.5 4H20v15.5"/></svg></a>
+  <a class="link ar-download" href="./downloads/Kern-Postcard-and-Stickers.pdf" download="Kern-Postcard-and-Stickers.pdf" aria-describedby="ar-file">Download PDF<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg></a>
+ </div>
+ <span id="ar-file">Both postcard sides + 3 sticker sheets · 2.3 MB</span></div>
+</section>
+<dialog id="scanner" aria-label="Kern AR camera">
+ <div id="cam-stage">
+  <video id="lens" autoplay muted playsinline></video>
+  <div class="finder" aria-hidden="true"></div>
+  <button id="act" aria-label="Interact with Kern" hidden><span id="surface"></span><span id="surprise"></span></button>
+ </div>
+ <div class="cam-top"><small><svg aria-hidden="true" class="mark-star" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 1v22M1 12h22M4.22 4.22l15.56 15.56m0-15.56L4.22 19.78"/></svg> &nbsp; Kern AR</small><button id="switchcam" hidden>Flip camera</button><button class="close" aria-label="Close camera">×</button></div>
+ <div class="permission"><img src="./prints/face.jpg" alt=""><h2>Meet <i>Kern.</i></h2><p>Centre one sticker or either side of the postcard. No sheet needed. Camera images stay on this device.</p><button class="link" id="startcam">Start camera</button><button id="manual">Preview without camera</button></div>
+ <div class="cam-controls" hidden><div class="cam-label"><div role="status" id="cam-status"></div><button id="auto">Scan</button></div><div id="prints"></div></div>
+</dialog>
+
+<section id="about"><figure><img src="./media/jonah-switch.webp" alt="Jonah Mong holding a handheld game console" width="724" height="1086" loading="lazy"><figcaption>Jonah Mong &nbsp; / &nbsp; Kajang, MY</figcaption></figure>
+<div><small>Behind the work</small><h2>Hi, I’m <i>Jonah.</i></h2>
+<p>I study Graphic Design &amp; Multimedia at Universiti Tunku Abdul Rahman. My favourite part of designing a website is watching someone use it for the first time.</p>
+<p>I sketch the flow in Figma, build it in the browser and try it on a phone. If a visitor has to hunt for the next step, that’s where I start again.</p>
+<details><summary>Web design &amp; development</summary>Wireframes, interactive prototypes, responsive HTML and CSS, WordPress, Elementor and GitHub Pages. Basic HTML, CSS and Java.</details>
+<details><summary>Visual design &amp; motion</summary>Illustrator, Photoshop, InDesign, Adobe XD, Procreate and After Effects for print, storyboards and moving type.</details>
+<details><summary>Experiments</summary>I explore ChatGPT, Codex, Gemini, Higgsfield and Figma Weave for creative experiments and early visual ideas. Kern, my checkerboard mascot, is one of my experiments in giving an interface a personality.</details></div>
+</section>
+<footer id="contact"><div class="contact-intro"><p>Have a project, collaboration or internship opportunity? I’d love to hear from you.</p></div><small>Have a website in mind?</small><h2><a href="mailto:mongjonah1229@gmail.com">Let’s <i>talk</i><svg aria-hidden="true" class="mark-link" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 21 20 4M4.5 4H20v15.5"/></svg></a></h2>
+<div class="email"><a href="mailto:mongjonah1229@gmail.com">mongjonah1229@gmail.com</a><button id="copy">Copy</button></div>
+<div class="social"><a href="https://www.behance.net/mongjonah" target="_blank" rel="noopener">Behance<svg aria-hidden="true" class="mark-link" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 21 20 4M4.5 4H20v15.5"/></svg></a><a href="https://www.linkedin.com/in/jonah-mong-329883391" target="_blank" rel="noopener">LinkedIn<svg aria-hidden="true" class="mark-link" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 21 20 4M4.5 4H20v15.5"/></svg></a><a href="https://github.com/Jonah0412" target="_blank" rel="noopener">GitHub<svg aria-hidden="true" class="mark-link" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 21 20 4M4.5 4H20v15.5"/></svg></a></div>
+<button type="button" class="peek" aria-label="Wake Kern and see him work" aria-pressed="false"><span class="resting"><img src="./media/peek.webp" loading="lazy" alt="Kern peeking up"><span class="gaze" aria-hidden="true"><span class="eye"><span></span></span><span class="eye"><span></span></span></span></span><span class="prompt">Tap Kern</span></button>
+<div class="credit"><span>© Jonah Mong 2026</span><a href="#top">Back to top ↑</a></div>
+</footer>
+</main>
+<dialog id="project" aria-label="Project detail"><button class="close" aria-label="Close project">×</button><article id="detail"></article></dialog>
+<dialog id="viewer" aria-label="Artwork viewer"><button class="close" aria-label="Close artwork">×</button><div id="large"></div><div id="paging"><button aria-label="Previous image">←</button><small></small><button aria-label="Next image">→</button></div></dialog>
+</body>
 </html>

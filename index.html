@@ -13,10 +13,11 @@
 <link rel="stylesheet" href="./style.css">
 <link rel="stylesheet" href="./edition.css">
 <link rel="stylesheet" href="./collections.css">
+<link rel="stylesheet" href="./redesign.css">
 <script type="module" src="./collections.js"></script>
 <script type="module" src="./app.js"></script>
 </head>
-<body>
+<body data-page="home" id="top">
 <div id="loading" role="status" aria-label="Loading Jonah Mong’s portfolio" hidden>
  <div class="loader-art" aria-hidden="true">
   <div class="loading-mark"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div>
@@ -25,33 +26,48 @@
  </div>
 </div>
 <script data-start>
+// Preserve older portfolio and exhibition QR links on the new page structure.
+const currentPage=document.body.dataset.page
+const oldHash=location.hash
+if(currentPage==='home' && /^#(work(?:\/|$)|freelance$|kartun$)/.test(oldHash)) location.replace('./work.html'+oldHash)
+if(currentPage==='home' && oldHash==='#about') location.replace('./about.html')
+if(currentPage==='home' && oldHash==='#contact') location.replace('./contact.html')
 // A query link also works in link-in-bio apps that discard fragments.
 if(!location.hash && new URLSearchParams(location.search).get('ar')==='1'){
  history.replaceState(history.state,'',location.pathname+location.search+'#scan')
 }
-if((!location.hash || location.hash==='#home') && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+if(currentPage==='home' && (!location.hash || location.hash==='#home') && !matchMedia('(prefers-reduced-motion: reduce)').matches){
  const splash=document.getElementById('loading')
  splash.hidden=false
  setTimeout(()=>splash.remove(),4500)
 }
 </script>
-<a class="skip" href="#work">Skip to work</a>
+<a class="skip" href="#page-content">Skip to content</a>
 <button id="tab" aria-controls="menu" aria-expanded="false"><span>Menu</span><svg viewBox="0 0 30 24" width="24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 0v21M5 11l10 10 10-10"/></svg></button>
 <dialog id="menu" aria-label="Navigation">
 <button class="close" aria-label="Close menu">×</button>
-<nav><a href="#home">Home</a><a href="#work">Work</a><a href="#work/kke">KKE</a><a href="#freelance">Freelance</a><a href="#kartun">Kaki Kartun</a><a href="#camera">AR Camera</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
+<nav aria-label="Main pages">
+<a href="./index.html" data-nav="home"><small>01</small> Home <span>↗</span></a>
+<a href="./work.html" data-nav="work"><small>02</small> Work <span>↗</span></a>
+<a href="./about.html" data-nav="about"><small>03</small> About <span>↗</span></a>
+<a href="./contact.html" data-nav="contact"><small>04</small> Contact <span>↗</span></a>
+<a class="menu-ar" href="./index.html#camera">Kern AR <span>↗</span></a>
+</nav>
 <div class="menu-kern" aria-hidden="true"><div class="menu-face"><img src="./media/peek.webp" alt=""><span class="gaze" aria-hidden="true"><span class="eye"><span></span></span><span class="eye"><span></span></span></span></div></div>
 <div class="sill" aria-hidden="true"><small>Jonah Mong &nbsp; ©2026</small><span><svg aria-hidden="true" class="mark-star" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 1v22M1 12h22M4.22 4.22l15.56 15.56m0-15.56L4.22 19.78"/></svg></span></div>
 </dialog>
-<main>
+<header class="page-header"><a class="brand" href="./index.html" aria-label="Jonah Mong home"><img src="./prints/face.jpg" alt="" width="220" height="211"></a><a class="page-word" href="./index.html">Jonah Mong</a></header>
+<main id="page-content">
 <section id="home">
-<header><a class="brand" href="#home" aria-label="Jonah Mong home"><img src="./prints/face.jpg" width="220" height="211" fetchpriority="high" decoding="sync" draggable="false" alt=""></a></header>
+<header><a class="brand" href="./index.html" aria-label="Jonah Mong home"><img src="./prints/face.jpg" width="220" height="211" fetchpriority="high" decoding="sync" draggable="false" alt=""></a></header>
 <h1 aria-label="Jonah Mong"><span><b style="width:27.1845%;aspect-ratio:140/139"><svg viewBox="7 13 140 139" aria-hidden="true"><clipPath id="letter0"><path clip-rule="evenodd" d="M95 14 C60 14 53 35 65 51 Q70 55 75 59 Q82 110 55 87 C40 71 13 79 9 109 Q5 151 64 150 C112 152 129 131 133 109 L145 53 Q151 11 106 14Z"/></clipPath><image href="./prints/word.jpg" width="568" height="302" preserveAspectRatio="none" clip-path="url(#letter0)"/></svg></b><b style="width:22.1359%;aspect-ratio:114/114"><svg viewBox="132 38 114 114" aria-hidden="true"><clipPath id="letter1"><path clip-rule="evenodd" d="M189 39 C223 39 246 55 244 95 Q244 151 190 150 Q129 149 133 105 Q136 42 189 39Z M191 86 A10 11 0 1 0 191 108 A10 11 0 1 0 191 86"/></clipPath><image href="./prints/word.jpg" width="568" height="302" preserveAspectRatio="none" clip-path="url(#letter1)"/></svg></b><b style="width:21.5534%;aspect-ratio:111/114"><svg viewBox="239 38 111 114" aria-hidden="true"><clipPath id="letter2"><path clip-rule="evenodd" d="M240 66 C244 40 276 34 286 55 C302 28 350 37 349 73 L345 129 C342 156 294 154 297 130 L302 102 C303 89 289 91 288 106 L288 132 C287 157 235 155 240 128 Q251 101 240 66Z"/></clipPath><image href="./prints/word.jpg" width="568" height="302" preserveAspectRatio="none" clip-path="url(#letter2)"/></svg></b><b style="width:21.5534%;aspect-ratio:111/118"><svg viewBox="344 34 111 118" aria-hidden="true"><clipPath id="letter3"><path clip-rule="evenodd" d="M349 70 C353 27 443 21 449 67 L454 129 Q455 150 434 150 Q415 150 411 139 Q380 161 354 141 Q337 127 350 95 Q361 74 408 78 Q403 62 368 81 Q345 91 349 70Z M400 99 C388 99 382 116 393 116 C405 116 415 97 400 99"/></clipPath><image href="./prints/word.jpg" width="568" height="302" preserveAspectRatio="none" clip-path="url(#letter3)"/></svg></b><b style="width:23.4951%;aspect-ratio:121/141"><svg viewBox="440 12 121 141" aria-hidden="true"><clipPath id="letter4"><path clip-rule="evenodd" d="M442 47 C436 8 504 1 498 43 L495 62 C515 34 561 47 559 104 L559 126 C557 157 503 157 506 132 L506 106 Q501 91 497 104 L500 133 C502 155 454 153 454 139 L449 66Z"/></clipPath><image href="./prints/word.jpg" width="568" height="302" preserveAspectRatio="none" clip-path="url(#letter4)"/></svg></b></span><span><b style="width:35.5340%;aspect-ratio:183/138"><svg viewBox="13 150 183 138" aria-hidden="true"><clipPath id="letter5"><path clip-rule="evenodd" d="M15 250 L25 201 Q27 153 61 153 Q95 148 112 194 Q126 153 154 152 Q199 150 195 192 L192 215 Q176 235 192 260 Q193 287 160 286 Q130 285 133 263 L136 231 L119 259 Q107 276 92 260 L80 230 L79 264 C77 299 5 291 15 250Z"/></clipPath><image href="./prints/word.jpg" width="568" height="302" preserveAspectRatio="none" clip-path="url(#letter5)"/></svg></b><b style="width:24.0777%;aspect-ratio:124/119"><svg viewBox="184 167 124 119" aria-hidden="true"><clipPath id="letter6"><path clip-rule="evenodd" d="M249 169 C324 167 328 282 247 284 C166 284 166 167 249 169Z M248 214 C231 214 230 235 247 236 C264 236 267 214 248 214Z"/></clipPath><image href="./prints/word.jpg" width="568" height="302" preserveAspectRatio="none" clip-path="url(#letter6)"/></svg></b><b style="width:24.2718%;aspect-ratio:125/120"><svg viewBox="301 166 125 120" aria-hidden="true"><clipPath id="letter7"><path clip-rule="evenodd" d="M303 193 Q303 166 331 168 Q348 166 352 186 Q369 159 403 173 Q425 183 424 227 L423 265 C422 290 365 288 367 265 L370 234 Q370 219 360 224 Q353 224 355 265 C355 291 298 287 302 263 Q312 221 303 193Z"/></clipPath><image href="./prints/word.jpg" width="568" height="302" preserveAspectRatio="none" clip-path="url(#letter7)"/></svg></b><b style="width:24.6602%;aspect-ratio:127/131"><svg viewBox="421 161 127 131" aria-hidden="true"><clipPath id="letter8"><path clip-rule="evenodd" d="M423 199 Q448 147 503 169 C510 157 553 160 546 193 L541 245 C537 302 436 300 424 269 C421 247 436 241 448 248 Q489 264 503 235 Q469 262 425 231Z M484 198 C468 198 465 213 483 213 C498 213 503 198 484 198Z"/></clipPath><image href="./prints/word.jpg" width="568" height="302" preserveAspectRatio="none" clip-path="url(#letter8)"/></svg></b></span></h1>
-<div class="intro"><div class="spark" aria-hidden="true"><svg aria-hidden="true" class="mark-star" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 1v22M1 12h22M4.22 4.22l15.56 15.56m0-15.56L4.22 19.78"/></svg></div><p>Web &amp; interaction<br>designer based in<br>Malaysia.</p></div>
+<div class="hero-light" aria-hidden="true"></div><div class="intro"><div class="spark" aria-hidden="true"><svg aria-hidden="true" class="mark-star" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 1v22M1 12h22M4.22 4.22l15.56 15.56m0-15.56L4.22 19.78"/></svg></div><p>Web &amp; interaction<br>designer based in<br>Malaysia.</p></div>
 <div class="character"><button id="kern" aria-label="Bounce Kern, my checkerboard mascot"><img fetchpriority="high" src="./media/kern.webp" draggable="false" alt="Kern, a checkerboard character with lavender shoes"></button></div>
 <div class="annotation"><em>Hey, I’m Kern!</em><svg viewBox="0 0 162 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M150 6C139 35 79 61 78 33S124 33 83 49Q52 63 7 30M7 30l6 23M7 30l25-1"/></svg></div>
-<div class="baseline"><a href="#work" class="explore"><b>↓</b> Explore work</a><a class="watch" href="#work/reel"><b><svg aria-hidden="true" class="mark-play" width="16" height="18" viewBox="0 0 16 18" fill="currentColor"><path d="M2 1.7Q2 .7 3 1.3L15 8.5Q15.9 9 15 9.5L3 16.7Q2 17.3 2 16.3Z"/></svg></b> Play showreel</a></div>
+<div class="baseline"><a href="./work.html" class="explore"><b>↓</b> Explore work</a><a class="watch" href="./work.html#work/reel"><b><svg aria-hidden="true" class="mark-play" width="16" height="18" viewBox="0 0 16 18" fill="currentColor"><path d="M2 1.7Q2 .7 3 1.3L15 8.5Q15.9 9 15 9.5L3 16.7Q2 17.3 2 16.3Z"/></svg></b> Play showreel</a></div>
 </section>
+<section class="home-selection"><div class="selection-head"><h2>Made to <i>move.</i></h2><a class="link" href="./work.html">All 32 projects ↗</a></div>
+<div class="selection-grid"><a href="./work.html#work/reel"><img loading="lazy" src="./folio/showreel-still.webp" alt="Motion showreel still"><span>Showreel <small>Motion</small></span></a><a href="./work.html#work/ps"><img loading="lazy" src="./folio/console.webp" alt="PlayStation motion graphics"><span>The Evolution of Play <small>Motion</small></span></a><a href="./work.html#work/kke"><img loading="lazy" src="./media/case9f9.webp" alt="KKE website design"><span>KKE Cleaning Services <small>Web & UI/UX</small></span></a></div></section>
 <section id="work" aria-labelledby="workTitle">
 <div class="workhead"><h2 id="workTitle">Selected <i>work</i><sup id="work-total">(32)</sup></h2><button id="mode"><span class="gridicon">⊞</span> <span>View index</span></button></div>
 <div class="work-switch" role="group" aria-label="Filter selected work">
@@ -294,15 +310,15 @@ if((!location.hash || location.hash==='#home') && !matchMedia('(prefers-reduced-
 <div><small>Behind the work</small><h2>Hi, I’m <i>Jonah.</i></h2>
 <p>I study Graphic Design &amp; Multimedia at Universiti Tunku Abdul Rahman. My favourite part of designing a website is watching someone use it for the first time.</p>
 <p>I sketch the flow in Figma, build it in the browser and try it on a phone. If a visitor has to hunt for the next step, that’s where I start again.</p>
-<details><summary>Web design &amp; development</summary>Wireframes, interactive prototypes, responsive HTML and CSS, WordPress, Elementor and GitHub Pages.</details>
-<details><summary>Visual design &amp; motion</summary>Illustrator, Photoshop, InDesign, Procreate and After Effects for print, storyboards and moving type.</details>
-<details><summary>Experiments</summary>I explore how n8n workflows and AI tools can help with repetitive tasks and early visual ideas. Kern, my checkerboard mascot, is one of my experiments in giving an interface a personality.</details></div>
+<details><summary>Web design &amp; development</summary>Wireframes, interactive prototypes, responsive HTML and CSS, WordPress, Elementor and GitHub Pages. Basic HTML, CSS and Java.</details>
+<details><summary>Visual design &amp; motion</summary>Illustrator, Photoshop, InDesign, Adobe XD, Procreate and After Effects for print, storyboards and moving type.</details>
+<details><summary>Experiments</summary>I explore ChatGPT, Codex, Gemini, Higgsfield and Figma Weave for creative experiments and early visual ideas. Kern, my checkerboard mascot, is one of my experiments in giving an interface a personality.</details></div>
 </section>
-<footer id="contact"><small>Have a website in mind?</small><h2><a href="mailto:mongjonah1229@gmail.com">Let’s <i>talk</i><svg aria-hidden="true" class="mark-link" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 21 20 4M4.5 4H20v15.5"/></svg></a></h2>
+<footer id="contact"><div class="contact-intro"><p>Have a project, collaboration or internship opportunity? I’d love to hear from you.</p></div><small>Have a website in mind?</small><h2><a href="mailto:mongjonah1229@gmail.com">Let’s <i>talk</i><svg aria-hidden="true" class="mark-link" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 21 20 4M4.5 4H20v15.5"/></svg></a></h2>
 <div class="email"><a href="mailto:mongjonah1229@gmail.com">mongjonah1229@gmail.com</a><button id="copy">Copy</button></div>
 <div class="social"><a href="https://www.behance.net/mongjonah" target="_blank" rel="noopener">Behance<svg aria-hidden="true" class="mark-link" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 21 20 4M4.5 4H20v15.5"/></svg></a><a href="https://www.linkedin.com/in/jonah-mong-329883391" target="_blank" rel="noopener">LinkedIn<svg aria-hidden="true" class="mark-link" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 21 20 4M4.5 4H20v15.5"/></svg></a><a href="https://github.com/Jonah0412" target="_blank" rel="noopener">GitHub<svg aria-hidden="true" class="mark-link" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 21 20 4M4.5 4H20v15.5"/></svg></a></div>
 <button type="button" class="peek" aria-label="Wake Kern and see him work" aria-pressed="false"><span class="resting"><img src="./media/peek.webp" loading="lazy" alt="Kern peeking up"><span class="gaze" aria-hidden="true"><span class="eye"><span></span></span><span class="eye"><span></span></span></span></span><span class="prompt">Tap Kern</span></button>
-<div class="credit"><span>© Jonah Mong 2026</span><a href="#home">Back to top ↑</a></div>
+<div class="credit"><span>© Jonah Mong 2026</span><a href="#top">Back to top ↑</a></div>
 </footer>
 </main>
 <dialog id="project" aria-label="Project detail"><button class="close" aria-label="Close project">×</button><article id="detail"></article></dialog>

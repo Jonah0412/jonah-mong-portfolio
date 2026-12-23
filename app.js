@@ -40,6 +40,9 @@ let count=selection.length
 const wrap=n=>((n%count)+count)%count
 const motion=matchMedia('(prefers-reduced-motion: reduce)')
 const title=document.title
+const page=document.body.dataset.page
+menuNav()
+function menuNav(){document.querySelector('[data-nav='+page+']')?.setAttribute('aria-current','page')}
 function fit(){}
 const tab=$('#tab'),menu=$('#menu'),detail=$('#detail'),project=$('#project'),kern=$('#kern')
 let pull,drag
@@ -93,7 +96,7 @@ document.addEventListener('click',e=>{
  e.preventDefault()
  if(location.hash!==link.hash)history.pushState(null,'',link.hash)
  navigate(goal)
- if(link.matches('.skip'))$('#mode').focus({preventScroll:true})
+ if(link.matches('.skip'))goal.setAttribute('tabindex','-1'),goal.focus({preventScroll:true})
 })
 let menuAnim
 function displayMenu(){
@@ -115,6 +118,7 @@ menu.oncancel=e=>{e.preventDefault();hideMenu()}
 menu.onclick=e=>{
  const link=e.target.closest('a')
  if(link){
+  if(!link.getAttribute('href').startsWith('#')){hideMenu(true);return}
   if(link.hash.includes('/')){hideMenu(true);return}
   e.preventDefault()
   if(location.hash!==link.hash)history.pushState(null,'',link.hash)
@@ -173,7 +177,7 @@ const loopDistance=d=>d-Math.round(d/count)*count
 projects.forEach((p,i)=>{
  const slide=document.createElement('a')
  slide.className='slide';slide.href=path(p);slide.dataset.id=p.id;slide.draggable=false
- slide.innerHTML='<img draggable="false" src="'+cover(p)+'" alt="'+p.name+'">'
+ slide.innerHTML='<img loading="lazy" draggable="false" src="'+cover(p)+'" alt="'+p.name+'">'
  slide.onclick=e=>{
   const position=selection.indexOf(p)
   if(block||position!==current){e.preventDefault();if(!block)select(position)}
@@ -327,12 +331,12 @@ function show(p){
   const action=p.website
    ? '<a class="link" target="_blank" rel="noopener noreferrer" href="'+p.website+'">Visit website<svg aria-hidden="true" class="mark-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 21 20 4M4 4h16v16"/></svg></a>'
    : '<small>Website currently unavailable</small>'
-  const caption=p.original?'Artwork from the client website':'AI-generated concept image'
+  const caption='AI-generated concept cover · not the client website design'
   detail.innerHTML=`<div class="feature client-view">
    <div class="client-lead">
     <div><small>${num(i)} / ${num(sequence.length-1)} &nbsp; · &nbsp; ${p.kind}</small>
-    <h2>${p.name}</h2><p>${p.sector}</p>${action}</div>
-    <figure><button class="enlarge" aria-label="Enlarge ${p.name} image"><img src="${p.original||p.cover}" alt="${p.name} — ${caption}"></button>
+    <h2>${p.name}</h2><p>${p.sector}</p><p>Part of my freelance website portfolio. Visit the live site to see the actual design and content.</p>${action}</div>
+    <figure><button class="enlarge" aria-label="Enlarge ${p.name} image"><img src="${p.cover}" alt="${p.name} — ${caption}"></button>
     <figcaption>${caption}</figcaption></figure>
    </div>
    <div class="endnote"><a href="${path(next)}"><small>Next project</small>${next.name} →</a></div>
@@ -346,6 +350,7 @@ function show(p){
  p.sections.map(([name,copy,keys])=>'<div class="note"><h3>'+name+'</h3><p>'+copy+'</p></div><div class="frames">'+keys.map((key,j)=>'<button class="enlarge" aria-label="Enlarge '+name+' image '+(j+1)+'">'+image(key,p.name+' · '+name+' — '+(j+1))+'</button>').join('')+'</div>').join('')+
  '<a class="nextcase" href="'+path(next)+'"><small>Next project / '+num(nextIndex)+'</small>'+next.name+'<svg aria-hidden="true" class="mark-link" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 21 20 4M4.5 4H20v15.5"/></svg></a>'
  if(p.id==='kke')attachComparison()
+ if(!p.cover && p.id!=='kke'){const tools={reel:'After Effects',photo:'Photoshop',ps:'After Effects',mulut:'Procreate · Illustrator',type:'Photoshop · Illustrator',style:'Illustrator · After Effects',surreal:'Photoshop',mwc:'After Effects'};const notes={reel:['Editing direction','The reel moves from a branded title into advertising, product imagery and screen-based work. Watching the sequence as a whole demonstrates how visual hierarchy carries between cuts.'],photo:['Visual direction','The neutral backdrop lets the television, radio and dark clothing create a compact visual palette. The three finished photographs explore angle, framing and eye contact rather than retelling a single pose.'],ps:['Motion structure','The chapter markers let viewers compare console generations without scrubbing the entire film. Repeated circular disc forms and controller symbols give the sequence continuity as each era changes.'],mulut:['Reading experience','The cover establishes the forest setting, while paired spreads preserve the rhythm of a bound book. The illustrated phone theme extends that world beyond the printed story.'],type:['Layout system','Ten posters explore distinct visual responses to sound, networks and hardware. Repeated square formats keep the collection cohesive while different type treatments give each message its own character.'],style:['Storyboard structure','The nine stills establish a nighttime drive, introduce a battery problem, and resolve it at a charging station. The frame selector shows how colour and composition guide the viewer from scene to scene.'],surreal:['Image construction','The triptych establishes a visual language of impossible landscapes. The pencil sketch and source materials show the difference between the initial composition and the finished photographic composite.'],mwc:['Format and rhythm','The portrait format places words in a tall visual field, so scale changes and stacked type can generate motion without requiring a complex background. The still strip makes the changing layouts easier to compare.']};const block=document.createElement('section');block.className='case-notes';block.innerHTML='<small>Project context · Assignment</small><h3>'+p.headline+'</h3><p>'+p.intro+'</p><div class="case-process">'+[...p.sections,notes[p.id]].map(([name,copy])=>'<div><h4>'+name+'</h4><p>'+copy+'</p></div>').join('')+'</div>'+(tools[p.id]?'<p class="software-label"><strong>Software</strong> '+tools[p.id]+'</p>':'');detail.querySelector('.endnote')?.before(block)}
  if(!project.open)project.showModal()
  progress.style.transform='scaleX(0)'
  openTransition(switching)
@@ -365,7 +370,7 @@ function closeCase(){
 }
 document.addEventListener('click',e=>{
  const a=e.target.closest('a')
- if(!a||e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||!projects.some(p=>path(p)===a.hash))return
+ if(!a||!a.getAttribute('href')?.startsWith('#')||e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||!projects.some(p=>path(p)===a.hash))return
  e.preventDefault()
  if(!project.open)origin=a.id==='selected'?$('.slide.active'):a
  if(project.open)history.replaceState(history.state,'',a.hash)
@@ -446,7 +451,7 @@ const clamp01=v=>Math.max(0,Math.min(1,v))
 let lastScroll=scrollY
 function story(){
  const h=innerHeight
- const exit=clamp01(scrollY/home.offsetHeight)
+ const exit=page==='home'?clamp01(scrollY/Math.max(1,home.offsetHeight)):1
  const range=gallery.getBoundingClientRect()
  const workBox=$('#work').getBoundingClientRect()
  const offset=el=>clamp01((h-el.getBoundingClientRect().top)/(h+el.offsetHeight))
@@ -476,7 +481,7 @@ function story(){
 }
 motion.addEventListener('change',story);window.addEventListener('resize',story)
 function enterHome(){
- if(motion.matches)return
+ if(motion.matches||page!=='home')return
  const letters=[]
  for(const span of pieces){
   for(const node of [...span.childNodes]){
@@ -542,6 +547,7 @@ for(const summary of document.querySelectorAll('#about summary')){
   }})
  }
 }
+if(page==='work'){gallery.hidden=true;index.hidden=false;$('#mode').innerHTML='<span class="gridicon">◫</span> View gallery'}
 const modelReady=import('./kern.js').then(({mountKern})=>{
   const desk=$('.peek')
   const lazyDesk=new IntersectionObserver(([e])=>{
@@ -559,7 +565,7 @@ const modelReady=import('./kern.js').then(({mountKern})=>{
    }
   },{rootMargin:'250px'})
   lazyDesk.observe(desk)
-  if(motion.matches)return
+  if(motion.matches||page!=='home')return
   if(!mountKern(kern,home,motion))return
   kern.style.transform=''
   home.onpointermove=home.onpointerleave=null
@@ -629,7 +635,7 @@ function syncScroll(){
  if(!project.open&&!menu.open){
   story()
   if(Math.abs(previousY-scrollY)>5||scrollY<120){
-   tab.classList.toggle('away',scrollY>120&&scrollY>previousY)
+   tab.classList.remove('away')
    previousY=scrollY
   }
   if(!motion.matches){

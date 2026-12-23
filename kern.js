@@ -165,7 +165,10 @@ export function mountKern(button,home,motion,deskMode=false){
  let grab=null,turn=0,vy=0,angle=0,pitch=0,lift=0,action=-10,nextBlink=2.4,blinkAt=-3,scroll=0,press=0
  let px=0,py=0,spinCount=0
  // Reuse the same character geometry and materials for the footer.
- let desk=null,working=false,changed=-12,pose=0,from=0
+ let desk=null,working=false,changed=-12,pose=0,from=0,throwAt=-100,throwing=false
+ let lastActivity=performance.now(),emotion=0
+ const resetIdle=()=>{lastActivity=performance.now();emotion=0;button.dataset.emotion='neutral'}
+ if(!deskMode){for(const event of ['pointermove','pointerdown','keydown','scroll','touchstart'])window.addEventListener(event,resetIdle,{passive:true});document.addEventListener('visibilitychange',resetIdle)}
  if(deskMode){
   desk=group(scene)
   const silver=paint([.67,.7,.85]),edge=paint([.13,.16,.27])
@@ -179,8 +182,10 @@ export function mountKern(button,home,motion,deskMode=false){
   for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)if((i+j)%2===0)part(lid,.103,.103,.018,.008,edge,i*.105,.72+j*.105,.065)
   const prompt=button.querySelector('.prompt')
   button.onclick=()=>{
+   if(throwing)return
    from=pose
    changed=time
+   if(working&&!motion.matches){throwAt=time;throwing=true;prompt.textContent='Whoa!';return}
    working=!working
    button.setAttribute('aria-pressed',String(working))
    button.setAttribute('aria-label',working?'Return Kern to his peeking pose':'Wake Kern and see him work')
@@ -194,6 +199,8 @@ export function mountKern(button,home,motion,deskMode=false){
   },{passive:true})
  }
  function office(){
+  const flight=time-throwAt
+  if(throwing&&flight>1.22){throwing=false;working=false;from=pose;changed=time;button.setAttribute('aria-pressed','false');button.setAttribute('aria-label','Wake Kern and see him work');button.querySelector('.prompt').textContent='Tap Kern'}
   const t=clamp((time-changed)/(working ? .62:.48),0,1)
   const f=t*t*(3-2*t)
   pose=motion.matches?Number(working):from+(Number(working)-from)*f
@@ -223,6 +230,18 @@ export function mountKern(button,home,motion,deskMode=false){
   desk.scale.setScalar(.745)
   desk.rotation.set(-.07,0,0)
   burst.visible=false
+  if(throwing){
+   const f=clamp(flight/.64,0,1)
+   desk.visible=flight<.64
+   desk.position.set(2.55*f,-1.99+5*f-2.2*f*f,1.64)
+   desk.rotation.set(-.07+f*3.8,f*4,f*2)
+   arms[1].rotation.z=-1.9+f*2.9
+   if(flight>=.64){
+    const e=clamp((flight-.64)/.58,0,1)
+    burst.visible=true
+    pieces.forEach((o,i)=>{const theta=i*2.399;const r=.2+e*1.7;o.position.set(2.25+r*Math.cos(theta),.8+r*Math.sin(theta)-e*e*.85,1.64);o.rotation.set(e*6,i,e*8);o.scale.setScalar(Math.pow(1-e,.75)*1.3)})
+   }
+  }
  }
 
  const tau=Math.PI*2
@@ -238,7 +257,7 @@ export function mountKern(button,home,motion,deskMode=false){
   if(deskMode&&motion.matches){time=0;lookX=lookY=0}
   const ease=1-Math.exp(-dt*8)
   x+=(lookX-x)*ease;y+=(lookY-y)*ease
-  scroll+=(clamp(scrollY/home.offsetHeight,0,1)-scroll)*ease
+  scroll+=(clamp(scrollY/Math.max(1,home.offsetHeight),0,1)-scroll)*ease
   const t=time-action
   const jump=t<.88?Math.sin(Math.PI*t/.88)**2:0
   const wave=Math.max(0,Math.sin(time*1.32+.2))**8
@@ -280,6 +299,14 @@ export function mountKern(button,home,motion,deskMode=false){
    o.rotation.set(t*5,i+t*5,i+t*4)
    o.scale.setScalar(Math.max(0,Math.sin(t*Math.PI/1.14))**.76)
   })
+  if(!deskMode){
+   const inactive=(now-lastActivity)/1000
+   const state=inactive<120?0:1+Math.floor((inactive-120)/12)%3
+   if(state!==emotion){emotion=state;button.dataset.emotion=['neutral','curious','sleepy','excited'][state]}
+   if(state===1){rig.rotation.z+=.19*Math.sin(time*1.8);eyes.forEach(({eye,iris})=>{eye.scale.y=1.06*blink.value;iris.rotation.y=.26*Math.sin(time*1.2)})}
+   if(state===2){eyes.forEach(({eye})=>eye.scale.y=.36+.14*Math.sin(time*1.7));rig.position.y-=.21;rig.rotation.x+=.13;arms[0].rotation.z=.99;arms[1].rotation.z=-.99}
+   if(state===3){rig.position.y+=.21*Math.abs(Math.sin(time*4));arms[0].rotation.z=.36+.42*Math.sin(time*8);arms[1].rotation.z=-.36-.42*Math.sin(time*8)}
+  }
   if(deskMode)office()
   renderer.render(scene,camera)
   raf=requestAnimationFrame(loop)
