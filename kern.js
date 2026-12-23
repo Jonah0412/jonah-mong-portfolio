@@ -158,6 +158,8 @@ export function mountKern(button,home,motion,deskMode=false){
   arms.push(arm);legs.push(foot)
  }
  const burst=group(scene),ring=new TorusGeometry(.12,.045,9,24)
+ const shock=mesh(burst,new TorusGeometry(1,.032,8,48),cream)
+ shock.visible=false
  const confetti=new RoundedBoxGeometry(.205,.205,.12,2,.04)
  const pieces=Array.from({length:14},(_,i)=>mesh(burst,i%3?confetti:ring,i%2?cream:violet))
  const clamp=(n,a,b)=>Math.max(a,Math.min(b,n))
@@ -189,7 +191,7 @@ export function mountKern(button,home,motion,deskMode=false){
    working=!working
    button.setAttribute('aria-pressed',String(working))
    button.setAttribute('aria-label',working?'Return Kern to his peeking pose':'Wake Kern and see him work')
-   prompt.textContent=working?'Tap to hide':'Tap Kern'
+   prompt.textContent=working?(motion.matches?'Tap to hide':'Toss laptop'):'Tap Kern'
   }
   window.addEventListener('pointermove',e=>{
    if(!running)return
@@ -225,7 +227,7 @@ export function mountKern(button,home,motion,deskMode=false){
    arm.scale.y=1+.29*pose
   }
   // The keyboard and Kern lower together, including when a tap reverses the motion.
-  desk.visible=pose>.015
+  desk.visible=working&&pose>.015
   desk.position.set(0,-1.99-4.2*(1-pose),1.64)
   desk.scale.setScalar(.745)
   desk.rotation.set(-.07,0,0)
@@ -233,12 +235,15 @@ export function mountKern(button,home,motion,deskMode=false){
   if(throwing){
    const f=clamp(flight/.64,0,1)
    desk.visible=flight<.64
-   desk.position.set(2.55*f,-1.99+5*f-2.2*f*f,1.64)
+   desk.position.set(2.25*f,-1.99+6.8*f-4.01*f*f,1.64)
    desk.rotation.set(-.07+f*3.8,f*4,f*2)
    arms[1].rotation.z=-1.9+f*2.9
    if(flight>=.64){
     const e=clamp((flight-.64)/.58,0,1)
     burst.visible=true
+    shock.visible=e<.7
+    shock.position.set(2.25,.8,1.64)
+    shock.scale.setScalar(.13+2.2*e)
     pieces.forEach((o,i)=>{const theta=i*2.399;const r=.2+e*1.7;o.position.set(2.25+r*Math.cos(theta),.8+r*Math.sin(theta)-e*e*.85,1.64);o.rotation.set(e*6,i,e*8);o.scale.setScalar(Math.pow(1-e,.75)*1.3)})
    }
   }
