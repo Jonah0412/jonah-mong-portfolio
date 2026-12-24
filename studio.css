@@ -312,3 +312,12 @@ body #contact .credit a{min-height:44px;display:inline-flex;align-items:center}
 #detail .feature .exports button{color:#101010;background:white}
 #detail .feature .exports button:hover{background:#101010;color:white}
 @media(max-width:650px){#detail .exports{font-size:14px;padding:12px 56px 12px 14px;gap:6px}#detail .exports button{padding:9px}}
+
+/* Silent films with stills for reduced motion and autoplay restrictions. */
+body #contact .peek.scene38{cursor:default;pointer-events:none;isolation:isolate;overflow:hidden;aspect-ratio:1;mask-image:radial-gradient(ellipse closest-side,#000 76%,transparent 100%)}
+body #contact .scene38 :is(img,video){position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+body #contact .scene38 video{opacity:0;transition:opacity .24s}
+body #contact .scene38 video.playing{opacity:1}
+body #contact,body[data-page=contact] .page-header{background:#c4bbef}
+@media(min-width:761px){body #contact .peek.scene38,body[data-page=contact] #contact .peek.scene38{width:min(48vw,82svh);right:2vw;top:50%;bottom:auto;transform:translateY(-50%)}}
+@media(max-width:760px){body #contact .peek.scene38,body[data-page=contact] #contact .peek.scene38{width:min(85vw,420px);aspect-ratio:1}body #contact .credit{background:transparent}}

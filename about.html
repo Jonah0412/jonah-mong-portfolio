@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#010736">
 <title>About — Jonah Mong</title>
-<meta name="description" content="Jonah Mong, a web and interaction designer based in Kajang, Malaysia. Explore KKE Cleaning Services, motion graphics, illustration and photography.">
+<meta name="description" content="Jonah Mong, a web and interaction designer based in Kajang, Malaysia. Read about his background, creative tools and life away from the screen.">
 <meta property="og:image" content="https://jonah0412.github.io/jonah-mong-portfolio/media/kke.webp">
 <link rel="icon" type="image/jpeg" href="./prints/face.jpg">
 <link rel="apple-touch-icon" href="./prints/face.jpg">
@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="./collections.css">
 <link rel="stylesheet" href="./redesign.css">
 <link rel="stylesheet" href="./studio.css">
+<link rel="stylesheet" href="./desk.css">
 <script type="module" src="./collections.js"></script>
 <script type="module" src="./app.js"></script>
 </head>
@@ -307,19 +308,35 @@ if(currentPage==='home' && (!location.hash || location.hash==='#home') && !match
  <div class="cam-controls" hidden><div class="cam-label"><div role="status" id="cam-status"></div><button id="auto">Scan</button></div><div id="prints"></div></div>
 </dialog>
 
-<section class="room" id="about" aria-label="About Jonah">
-<h2 class="room-title">Hi, I’m <i>Jonah.</i></h2>
-<div class="profile-pad">
-<header><small>Kajang, MY</small><b>JM / 01</b></header>
-<figure><img src="./media/jonah-switch.webp" alt="Jonah holding a handheld console"></figure>
-<div class="profile-copy"><small>01 / About me</small><h3>Designer &amp; gamer.</h3><p>I’m a Graphic Design &amp; Multimedia student at UTAR. I like making websites and watching what people try to click first.</p></div>
-<div class="profile-tabs"><button aria-pressed="true">Me</button><button aria-pressed="false">Tools</button><button aria-pressed="false">Off duty</button></div></div>
-<button id="player" type="button" aria-label="Kern playing a mobile game"><img src="./media/kern.webp" alt=""><span aria-live="polite"></span></button>
+<section class="desk38" id="about" aria-label="About Jonah Mong">
+<div class="desk-tools"><span>MY <time></time></span><span>KAJANG · UTC+8</span><button data-theme aria-label="Switch to light theme">☼</button><button data-command aria-label="Open quick navigation">⌘ K</button></div>
+<div class="desktop">
+<article class="object38 identity" aria-label="Jonah Mong profile">
+<figure><img src="./media/jonah-switch.webp" alt="Jonah with his handheld console"><figcaption>Jonah Mong <b>✳</b></figcaption></figure>
+<div class="file-text">
+<div class="file-buttons"><button data-file="record" aria-label="Education and experience" title="Education and experience"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="14" rx="3"/><path d="M9 7V4h6v3M3 12q9 5 18 0M12 12v4"/></svg></button><button data-file="tools" aria-label="Open toolbox" title="Toolbox"><svg viewBox="0 0 24 24"><path d="M2 8l10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg></button></div>
+<div class="seal" aria-hidden="true">MY<br>✦<br>KAJANG</div>
+<div class="intro38">Web &amp; interaction<br>designer</div>
+<nav aria-label="Social profiles"><a href="https://www.behance.net/mongjonah" aria-label="Behance" target="_blank" rel="noopener">Bē</a><a href="https://www.linkedin.com/in/jonah-mong-329883391" aria-label="LinkedIn" target="_blank" rel="noopener">in</a><a href="https://github.com/Jonah0412" aria-label="GitHub" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M8 21v-3q-7 1-6-9l2-2V3l5 2h6l5-2v4l2 2q1 9-6 9v3M8 20q-5 1-6-3"/></svg></a><a href="mailto:mongjonah1229@gmail.com" aria-label="Email Jonah">✉</a></nav>
+<div class="file-base"><button data-file="letter">About me</button><span>KAJANG → MY</span></div>
+</div></article>
+<article class="object38 clock38" aria-label="Malaysia local time"><div>LOCAL TIME &nbsp; / &nbsp; LIVE <button aria-label="Change display colour" aria-pressed="false"></button></div>
+<p>KAJANG &nbsp; / &nbsp; MALAYSIA<br><span class="date38"></span><br><span class="status38"></span></p>
+<div class="dots38" aria-hidden="true"></div></article>
+<article class="object38 console38" aria-label="Kern’s handheld console">
+<div class="glass38"><div>JM<span>✦</span>POCKET <b>▰▰▰</b></div>
+<button id="player" type="button" aria-label="Kern playing a mobile game"><img src="./media/kern.webp" alt=""><span aria-live="polite"></span></button></div>
+<div class="controls38"><b>✚</b><em>Off duty</em><i>B</i><i>A</i></div>
+</article>
+<button class="put38" hidden>↙ Put it back</button>
+</div>
+<a class="down38" href="#contact">Contact ↓</a>
 </section>
+<dialog id="file38" aria-labelledby="heading38"><div><button aria-label="Close file" class="close38">×</button><div id="file-body"></div></div></dialog>
 <footer id="contact"><div class="contact-intro"><p>For web projects, collaborations and internship opportunities.</p></div><small>Have a website in mind?</small><h2><a href="mailto:mongjonah1229@gmail.com">Let’s <i>talk</i><svg aria-hidden="true" class="mark-link" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 21 20 4M4.5 4H20v15.5"/></svg></a></h2>
 <div class="email"><a href="mailto:mongjonah1229@gmail.com">mongjonah1229@gmail.com</a><button id="copy">Copy</button></div>
 <div class="social"><a href="https://www.behance.net/mongjonah" target="_blank" rel="noopener">Behance<svg aria-hidden="true" class="mark-link" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 21 20 4M4.5 4H20v15.5"/></svg></a><a href="https://www.linkedin.com/in/jonah-mong-329883391" target="_blank" rel="noopener">LinkedIn<svg aria-hidden="true" class="mark-link" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 21 20 4M4.5 4H20v15.5"/></svg></a><a href="https://github.com/Jonah0412" target="_blank" rel="noopener">GitHub<svg aria-hidden="true" class="mark-link" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 21 20 4M4.5 4H20v15.5"/></svg></a></div>
-<button type="button" class="peek" aria-label="Wake Kern and see him work" aria-pressed="false"><span class="resting"><img src="./media/peek.webp" loading="lazy" alt="Kern peeking up"><span class="gaze" aria-hidden="true"><span class="eye"><span></span></span><span class="eye"><span></span></span></span></span><span class="prompt">Tap Kern</span></button>
+<div class="peek scene38" aria-hidden="true"><img alt="" src="./scenes/about.jpg" loading="lazy" width="960" height="960"></div>
 <div class="credit"><span>© Jonah Mong 2026</span><a href="#top">Back to top ↑</a></div>
 </footer>
 </main>

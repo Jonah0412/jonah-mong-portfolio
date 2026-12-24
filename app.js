@@ -1,3 +1,4 @@
+import {openDesk} from './profile.js'
 import {coverDesign,mountPresentation} from './presentation.js'
 import {gsap} from 'gsap'
 import Lenis from 'lenis'
@@ -559,26 +560,31 @@ for(const summary of document.querySelectorAll('#about summary')){
  }
 }
 if(page==='work'){gallery.hidden=true;index.hidden=false;$('#mode').innerHTML='<span class="gridicon">◫</span> View gallery'}
+const loop38=$('.scene38 video')
+if(loop38){
+ let visible=false
+ function playScene(){
+  if(!visible||motion.matches||document.hidden||document.querySelector('dialog[open]')){
+   loop38.pause()
+   if(motion.matches)loop38.classList.remove('playing')
+   return
+  }
+  if(!loop38.src)loop38.src=loop38.dataset.loop
+  loop38.muted=true
+  loop38.play().catch(()=>loop38.classList.remove('playing'))
+ }
+ loop38.onplaying=()=>loop38.classList.add('playing')
+ loop38.onerror=()=>loop38.classList.remove('playing')
+ new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;playScene()},{rootMargin:'80px'}).observe(loop38)
+ document.addEventListener('visibilitychange',playScene)
+ motion.addEventListener('change',playScene)
+ const observer=new MutationObserver(playScene)
+ document.querySelectorAll('dialog').forEach(d=>observer.observe(d,{attributeFilter:['open']}))
+}
 const modelReady=import('./kern.js').then(({mountKern})=>{
-  const desk=$('.peek')
-  if(page==='home')mountKern($('#runner'),$('.course'),motion,false,'run')
-  if(page==='work')mountKern($('#artist'),$('.folio-art'),motion,false,'artist')
-  if(page==='about')mountKern($('#player'),$('.room'),motion,false,'play')
-  const lazyDesk=new IntersectionObserver(([e])=>{
-   if(!e.isIntersecting)return
-   lazyDesk.disconnect()
-   if(!mountKern(desk,$('footer'),motion,true)){
-    const full=kern.querySelector('img').cloneNode()
-    full.className='still-kern';full.alt='';desk.append(full)
-    desk.onclick=()=>{
-     const show=desk.getAttribute('aria-pressed')!=='true'
-     desk.setAttribute('aria-pressed',String(show))
-     desk.setAttribute('aria-label',show?'Return Kern to his peeking pose':'Show Kern')
-     desk.querySelector('.prompt').textContent=show?'Tap to hide':'Tap Kern'
-    }
-   }
-  },{rootMargin:'250px'})
-  lazyDesk.observe(desk)
+  if(page==='home')mountKern($('#runner'),$('.course'),motion,'run')
+  if(page==='work')mountKern($('#artist'),$('.folio-art'),motion,'artist')
+  if(page==='about')mountKern($('#player'),$('.console38'),motion,'play')
   if(motion.matches||page!=='home')return
   if(!mountKern(kern,home,motion))return
   kern.style.transform=''
@@ -612,13 +618,13 @@ if(splash&&!splash.hidden){
  Promise.race([ready,wait(2950)]).then(finish)
 }else enterHome()
 
-// Both peeking poses use pupil motion within the original eye silhouettes.
+// The menu uses pupil motion within the original eye silhouettes.
 const faces=[...document.querySelectorAll('.gaze')]
 let pointer=null,gazeFrame=0
 function look(){
  gazeFrame=0
- if(!menu.open&&$('.peek').classList.contains('rendered'))return
- const active=menu.open ? faces[0] : faces[1]
+ if(!menu.open)return
+ const active=faces[0]
  const r=active.getBoundingClientRect()
  if(!r.width||r.top>innerHeight||r.bottom<0)return
  for(const eye of active.children){
@@ -686,16 +692,8 @@ if(page==='home'){
  addEventListener('scroll',trace,{passive:true});addEventListener('resize',trace);trace()
 }
 if(page==='about'){
- const player=$('#player'),copy=$('.profile-copy')
- const pages=[copy.innerHTML,
- '<small>02 / Tools</small><h3>My desk.</h3><p>I plan screens in Figma, draw in Illustrator and Procreate, and use After Effects to try out movement. HTML and CSS bring my layouts into the browser.</p>',
- '<small>03 / Off duty</small><h3>One more round.</h3><p>When I put the laptop away, I pick up a controller. I also write fantasy stories set in Malaysia.</p>']
- const tabs=[...document.querySelectorAll('.profile-tabs button')]
- tabs.forEach((button,i)=>button.onclick=()=>{
-  tabs.forEach(t=>t.setAttribute('aria-pressed',t===button))
-  copy.innerHTML=pages[i]
-  $('.profile-pad header b').textContent='JM / 0'+(i+1)
- })
+ openDesk(motion)
+ const player=$('#player')
  let taps=0,reset,quip
  function mood(state,msg){
   player.dataset.mood=state

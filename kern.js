@@ -85,7 +85,7 @@ function loft(rings){
  return geo
 }
 
-export function mountKern(button,home,motion,deskMode=false,role=''){
+export function mountKern(button,home,motion,role=''){
  const canvas=document.createElement('canvas')
  canvas.setAttribute('aria-hidden','true')
  const options={alpha:true,antialias:true,powerPreference:'low-power'}
@@ -158,48 +158,15 @@ export function mountKern(button,home,motion,deskMode=false,role=''){
   arms.push(arm);legs.push(foot)
  }
  const burst=group(scene),ring=new TorusGeometry(.12,.045,9,24)
- const shock=mesh(burst,new TorusGeometry(1,.032,8,48),cream)
- shock.visible=false
  const confetti=new RoundedBoxGeometry(.205,.205,.12,2,.04)
  const pieces=Array.from({length:14},(_,i)=>mesh(burst,i%3?confetti:ring,i%2?cream:violet))
  const clamp=(n,a,b)=>Math.max(a,Math.min(b,n))
  let running=false,visible=true,stopped=false,raf=0,prev=0,time=0,lookX=0,lookY=0,x=0,y=0
  let grab=null,turn=0,vy=0,angle=0,pitch=0,lift=0,action=-10,nextBlink=2.4,blinkAt=-3,scroll=0,press=0
  let px=0,py=0,spinCount=0
- // Reuse the same character geometry and materials for the footer.
- let desk=null,working=false,changed=-12,pose=0,from=0,throwAt=-100,throwing=false
  let lastActivity=performance.now(),emotion=0
  const resetIdle=()=>{lastActivity=performance.now();emotion=0;button.dataset.emotion='neutral'}
- if(!deskMode&&!role){for(const event of ['pointermove','pointerdown','keydown','scroll','touchstart'])window.addEventListener(event,resetIdle,{passive:true});document.addEventListener('visibilitychange',resetIdle)}
- if(deskMode){
-  desk=group(scene)
-  const silver=paint([.67,.7,.85]),edge=paint([.13,.16,.27])
-  const part=(obj,w,h,d,r,mat,x,y,z)=>mesh(obj,new RoundedBoxGeometry(w,h,d,3,r),mat,x,y,z)
-  part(desk,2.27,.105,1.31,.049,silver,0,0,0)
-  for(let i=0;i<4;i++)for(let j=0;j<10;j++)part(desk,.18,.04,.17,.019,edge,(j-4.5)*.206,.068,-.4+i*.21)
-  const lid=group(desk,0,0,.62)
-  lid.rotation.x=.21
-  part(lid,2.27,1.37,.119,.059,silver,0,.7,0)
-  part(lid,2.12,1.2,.022,.011,edge,0,.71,-.065)
-  for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)if((i+j)%2===0)part(lid,.103,.103,.018,.008,edge,i*.105,.72+j*.105,.065)
-  const prompt=button.querySelector('.prompt')
-  button.onclick=()=>{
-   if(throwing)return
-   from=pose
-   changed=time
-   if(working&&!motion.matches){throwAt=time;throwing=true;prompt.textContent='Whoa!';return}
-   working=!working
-   button.setAttribute('aria-pressed',String(working))
-   button.setAttribute('aria-label',working?'Return Kern to his peeking pose':'Wake Kern and see him work')
-   prompt.textContent=working?(motion.matches?'Tap to hide':'Toss laptop'):'Tap Kern'
-  }
-  window.addEventListener('pointermove',e=>{
-   if(!running)return
-   const r=button.getBoundingClientRect()
-   lookX=clamp((e.clientX-r.left-r.width*.5)/(r.width*.6),-1,1)
-   lookY=clamp((e.clientY-r.bottom+r.height*.22)/(r.width*.6),-1,1)
-  },{passive:true})
- }
+ if(!role){for(const event of ['pointermove','pointerdown','keydown','scroll','touchstart'])window.addEventListener(event,resetIdle,{passive:true});document.addEventListener('visibilitychange',resetIdle)}
  let phone,thrown=-10,lastMood='',stride=0,slump=0
  if(role==='play'){
   const sofa=paint([.32,.24,.72]), seat=paint([.53,.43,.91]), trim=paint([.25,.23,.4])
@@ -261,55 +228,6 @@ export function mountKern(button,home,motion,deskMode=false,role=''){
    phone.rotation.set(-.34+toss*6,toss*4,.07*Math.sin(t*6)-toss*9)
   }
  }
- function office(){
-  const flight=time-throwAt
-  if(throwing&&flight>1.22){throwing=false;working=false;from=pose;changed=time;button.setAttribute('aria-pressed','false');button.setAttribute('aria-label','Wake Kern and see him work');button.querySelector('.prompt').textContent='Tap Kern'}
-  const t=clamp((time-changed)/(working ? .62:.48),0,1)
-  const f=t*t*(3-2*t)
-  pose=motion.matches?Number(working):from+(Number(working)-from)*f
-  const typing=Math.sin(time*13)*pose
-  const idle=Math.sin(time*1.88)
-  const zoom=1.38-.424*pose
-  rig.scale.set(zoom,zoom*(1+.011*idle),zoom)
-  rig.position.set(0,-3.05+2.41*pose+.034*idle,0)
-  rig.rotation.set(.055+.086*pose+.015*idle,.07*x*(1-pose),(-.026+.045*idle)*(1-pose))
-  for(const {dir,eye,iris} of eyes){
-   eye.scale.y=blink.value
-   iris.rotation.y=-.14*dir+.48*x*(1-.67*pose)
-   iris.rotation.x=(y*.51-.15)*(1-pose)+.31*pose
-  }
-  legs[0].rotation.set(-.13,-.32,-.25)
-  legs[1].rotation.set(-.23,.28,.25)
-  for(let i=0;i<2;i++){
-   const arm=arms[i],side=i?1:-1
-   arm.rotation.order='ZXY'
-   arm.rotation.set(.62+1.63*pose+.075*side*typing,side*(.32-.4*pose),side*(-1.94+1.42*pose))
-   arm.position.set(side*(1.21+.08*pose),-.28-.39*pose,.65+.13*pose)
-   arm.scale.y=1+.29*pose
-  }
-  // The keyboard and Kern lower together, including when a tap reverses the motion.
-  desk.visible=working&&pose>.015
-  desk.position.set(0,-1.99-4.2*(1-pose),1.64)
-  desk.scale.setScalar(.745)
-  desk.rotation.set(-.07,0,0)
-  burst.visible=false
-  if(throwing){
-   const f=clamp(flight/.64,0,1)
-   desk.visible=flight<.64
-   desk.position.set(2.25*f,-1.99+6.8*f-4.01*f*f,1.64)
-   desk.rotation.set(-.07+f*3.8,f*4,f*2)
-   arms[1].rotation.z=-1.9+f*2.9
-   if(flight>=.64){
-    const e=clamp((flight-.64)/.58,0,1)
-    burst.visible=true
-    shock.visible=e<.7
-    shock.position.set(2.25,.8,1.64)
-    shock.scale.setScalar(.13+2.2*e)
-    pieces.forEach((o,i)=>{const theta=i*2.399;const r=.2+e*1.7;o.position.set(2.25+r*Math.cos(theta),.8+r*Math.sin(theta)-e*e*.85,1.64);o.rotation.set(e*6,i,e*8);o.scale.setScalar(Math.pow(1-e,.75)*1.3)})
-   }
-  }
- }
-
  const tau=Math.PI*2
  function size(){
   const bounds=button.getBoundingClientRect()
@@ -320,7 +238,6 @@ export function mountKern(button,home,motion,deskMode=false,role=''){
   if(!running)return
   const dt=Math.min(.036,(now-prev)*.001||.016)
   prev=now;time+=dt
-  if(deskMode&&motion.matches){time=0;lookX=lookY=0}
   const ease=1-Math.exp(-dt*8)
   x+=(lookX-x)*ease;y+=(lookY-y)*ease
   scroll+=(clamp(scrollY/Math.max(1,home.offsetHeight),0,1)-scroll)*ease
@@ -365,7 +282,7 @@ export function mountKern(button,home,motion,deskMode=false,role=''){
    o.rotation.set(t*5,i+t*5,i+t*4)
    o.scale.setScalar(Math.max(0,Math.sin(t*Math.PI/1.14))**.76)
   })
-  if(!deskMode&&!role){
+  if(!role){
    const inactive=(now-lastActivity)/1000
    const state=inactive<120?0:1+Math.floor((inactive-120)/12)%3
    if(state!==emotion){emotion=state;button.dataset.emotion=['neutral','curious','sleepy','excited'][state]}
@@ -374,13 +291,12 @@ export function mountKern(button,home,motion,deskMode=false,role=''){
    if(state===3){rig.position.y+=.21*Math.abs(Math.sin(time*4));arms[0].rotation.z=.36+.42*Math.sin(time*8);arms[1].rotation.z=-.36-.42*Math.sin(time*8)}
   }
   if(role)act()
-  if(deskMode)office()
   renderer.render(scene,camera)
   raf=requestAnimationFrame(loop)
  }
  function update(){
-  const on=!stopped&&visible&&!document.hidden&&(deskMode||role==='play'||!motion.matches)&&!document.querySelector('dialog[open]')
-  button.classList.toggle('rendered',on||((deskMode||role==='play'||!motion.matches)&&!stopped))
+  const on=!stopped&&visible&&!document.hidden&&(role==='play'||!motion.matches)&&!document.querySelector('dialog[open]')
+  button.classList.toggle('rendered',on||((role==='play'||!motion.matches)&&!stopped))
   if(on===running)return
   running=on
   if(on){prev=performance.now();loop(prev)}
@@ -392,7 +308,7 @@ export function mountKern(button,home,motion,deskMode=false,role=''){
   turn+=tau*(spinCount++%2?-1:1)
   vy=0;nextBlink=time+.09
  }
- if(!deskMode&&!role){
+ if(!role){
  home.addEventListener('pointermove',e=>{
   if(e.pointerType==='touch'&&!grab)return
   lookX=clamp((e.clientX/innerWidth-.5)*2,-1,1)
@@ -430,7 +346,7 @@ export function mountKern(button,home,motion,deskMode=false,role=''){
  canvas.onwebglcontextrestored=()=>{stopped=false;update()}
  size();button.append(canvas)
  const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;update()})
- observer.observe(deskMode?button:home)
+ observer.observe(home)
  new ResizeObserver(size).observe(button)
  const dialogs=new MutationObserver(update)
  document.querySelectorAll('dialog').forEach(el=>dialogs.observe(el,{attributes:true,attributeFilter:['open']}))
