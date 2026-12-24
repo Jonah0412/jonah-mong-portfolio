@@ -1,3 +1,4 @@
+import {coverDesign,mountPresentation} from './presentation.js'
 import {gsap} from 'gsap'
 import Lenis from 'lenis'
 import {exhibit,activateExhibit} from './exhibits.js'
@@ -84,7 +85,7 @@ function still(){
 function navigate(el){
  if(smooth){
   smooth.resize()
-  smooth.scrollTo(el,{duration:Math.min(1.3,.65+Math.abs(el.getBoundingClientRect().top)/5200),
+  smooth.scrollTo(el,{offset:el.id==='workTitle'?-112:0,duration:Math.min(1.3,.65+Math.abs(el.getBoundingClientRect().top)/5200),
    easing:t=>1-(1-t)**4})
  }else el.scrollIntoView({behavior:'instant'})
 }
@@ -93,6 +94,14 @@ document.addEventListener('click',e=>{
  if(!link||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||link.hash.includes('/'))return
  const goal=document.getElementById(link.hash.slice(1))
  if(!goal)return
+ if(link.closest('.jump'))filterWork('all')
+ if(link.hash==='#top'){
+  e.preventDefault()
+  history.replaceState(null,'',location.pathname+location.search)
+  if(smooth)smooth.scrollTo(0,{force:true})
+  else window.scrollTo(0,0)
+  return
+ }
  e.preventDefault()
  if(location.hash!==link.hash)history.pushState(null,'',link.hash)
  navigate(goal)
@@ -184,6 +193,8 @@ projects.forEach((p,i)=>{
  }
  deck.append(slide)
  index.insertAdjacentHTML('beforeend','<a href="'+path(p)+'"><img loading="lazy" src="'+cover(p)+'" alt=""><small>'+num(i)+' / '+p.kind+'</small><span>'+p.name+'<svg aria-hidden="true" class="mark-link" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 21 20 4M4.5 4H20v15.5"/></svg></span></a>')
+ const designed=coverDesign(p,media)
+ if(designed)index.lastElementChild.querySelector('img').outerHTML=designed
 })
 const groupButtons=[...document.querySelectorAll('.work-switch button')]
 function filterWork(group){
@@ -350,7 +361,7 @@ function show(p){
  p.sections.map(([name,copy,keys])=>'<div class="note"><h3>'+name+'</h3><p>'+copy+'</p></div><div class="frames">'+keys.map((key,j)=>'<button class="enlarge" aria-label="Enlarge '+name+' image '+(j+1)+'">'+image(key,p.name+' · '+name+' — '+(j+1))+'</button>').join('')+'</div>').join('')+
  '<a class="nextcase" href="'+path(next)+'"><small>Next project / '+num(nextIndex)+'</small>'+next.name+'<svg aria-hidden="true" class="mark-link" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 21 20 4M4.5 4H20v15.5"/></svg></a>'
  if(p.id==='kke')attachComparison()
- if(!p.cover && p.id!=='kke'){const tools={reel:'After Effects',photo:'Photoshop',ps:'After Effects',mulut:'Procreate · Illustrator',type:'Photoshop · Illustrator',style:'Illustrator · After Effects',surreal:'Photoshop',mwc:'After Effects'};const notes={reel:['Editing direction','The reel moves from a branded title into advertising, product imagery and screen-based work. Watching the sequence as a whole demonstrates how visual hierarchy carries between cuts.'],photo:['Visual direction','The neutral backdrop lets the television, radio and dark clothing create a compact visual palette. The three finished photographs explore angle, framing and eye contact rather than retelling a single pose.'],ps:['Motion structure','The chapter markers let viewers compare console generations without scrubbing the entire film. Repeated circular disc forms and controller symbols give the sequence continuity as each era changes.'],mulut:['Reading experience','The cover establishes the forest setting, while paired spreads preserve the rhythm of a bound book. The illustrated phone theme extends that world beyond the printed story.'],type:['Layout system','Ten posters explore distinct visual responses to sound, networks and hardware. Repeated square formats keep the collection cohesive while different type treatments give each message its own character.'],style:['Storyboard structure','The nine stills establish a nighttime drive, introduce a battery problem, and resolve it at a charging station. The frame selector shows how colour and composition guide the viewer from scene to scene.'],surreal:['Image construction','The triptych establishes a visual language of impossible landscapes. The pencil sketch and source materials show the difference between the initial composition and the finished photographic composite.'],mwc:['Format and rhythm','The portrait format places words in a tall visual field, so scale changes and stacked type can generate motion without requiring a complex background. The still strip makes the changing layouts easier to compare.']};const block=document.createElement('section');block.className='case-notes';block.innerHTML='<small>'+p.kind+' · Assignment</small><h3>'+p.headline+'</h3><div class="case-process">'+[...p.sections,notes[p.id]].map(([name,copy])=>'<div><h4>'+name+'</h4><p>'+copy+'</p></div>').join('')+'</div>'+(tools[p.id]?'<p class="software-label"><strong>Software</strong> '+tools[p.id]+'</p>':'');detail.querySelector('.endnote')?.before(block)}
+ if(!p.cover && p.id!=='kke'){const tools={reel:'After Effects',photo:'Photoshop',ps:'After Effects',mulut:'Procreate · Illustrator',type:'Photoshop · Illustrator',style:'Illustrator · After Effects',surreal:'Photoshop',mwc:'After Effects'};const notes={reel:['Editing direction','The reel moves from a branded title into advertising, product imagery and screen-based work. Watching the sequence as a whole demonstrates how visual hierarchy carries between cuts.'],photo:['Visual direction','The neutral backdrop lets the television, radio and dark clothing create a compact visual palette. The three finished photographs explore angle, framing and eye contact rather than retelling a single pose.'],ps:['Motion structure','The chapter markers let viewers compare console generations without scrubbing the entire film. Repeated circular disc forms and controller symbols give the sequence continuity as each era changes.'],mulut:['Reading experience','The cover establishes the forest setting, while paired spreads preserve the rhythm of a bound book. The illustrated phone theme extends that world beyond the printed story.'],type:['Layout system','Ten posters explore distinct visual responses to sound, networks and hardware. Repeated square formats keep the collection cohesive while different type treatments give each message its own character.'],style:['Storyboard structure','The nine stills establish a nighttime drive, introduce a battery problem, and resolve it at a charging station. The frame selector shows how colour and composition guide the viewer from scene to scene.'],surreal:['Image construction','The triptych establishes a visual language of impossible landscapes. The pencil sketch and source materials show the difference between the initial composition and the finished photographic composite.'],mwc:['Format and rhythm','The portrait format places words in a tall visual field, so scale changes and stacked type can generate motion without requiring a complex background. The still strip makes the changing layouts easier to compare.']};mountPresentation(detail,p,media,tools[p.id],notes[p.id]);const block=document.createElement('section');block.className='case-notes';block.innerHTML='<small>'+p.kind+' · Assignment</small><h3>'+p.headline+'</h3><div class="case-process">'+[...p.sections,notes[p.id]].map(([name,copy])=>'<div><h4>'+name+'</h4><p>'+copy+'</p></div>').join('')+'</div>'+(tools[p.id]?'<p class="software-label"><strong>Software</strong> '+tools[p.id]+'</p>':'');detail.querySelector('.endnote')?.before(block)}
  if(!project.open)project.showModal()
  progress.style.transform='scaleX(0)'
  openTransition(switching)
@@ -551,6 +562,7 @@ if(page==='work'){gallery.hidden=true;index.hidden=false;$('#mode').innerHTML='<
 const modelReady=import('./kern.js').then(({mountKern})=>{
   const desk=$('.peek')
   if(page==='home')mountKern($('#runner'),$('.course'),motion,false,'run')
+  if(page==='work')mountKern($('#artist'),$('.folio-art'),motion,false,'artist')
   if(page==='about')mountKern($('#player'),$('.room'),motion,false,'play')
   const lazyDesk=new IntersectionObserver(([e])=>{
    if(!e.isIntersecting)return
@@ -674,30 +686,22 @@ if(page==='home'){
  addEventListener('scroll',trace,{passive:true});addEventListener('resize',trace);trace()
 }
 if(page==='about'){
- const modal=$('#inspect'),object=$('.object'),player=$('#player')
- for(const [selector,files,labels] of [
-  ['.post',['prints/0.jpg','prints/1.jpg'],['Postcard front','Postcard back']],
-  ['.tablet',['media/arta40b5.webp','folio/dream1.webp','folio/shell2.webp'],['Mulut Tempayan','Surreal Dreamscape','Shell Style Frames']]
- ]){
-  $(selector).onclick=()=>{
-   let n=0
-   function display(){
-    object.querySelector('img').src='./'+files[n]
-    object.querySelector('img').alt=labels[n]
-    object.querySelector('span').textContent=labels[n]+(files.length===2?' · Flip ↻':' · Next →')
-    if(!motion.matches)object.animate([{transform:'rotateY(65deg) scale(.88)'},{transform:'none'}],{duration:350})
-   }
-   object.onclick=()=>{n=(n+1)%files.length;display()}
-   modal.showModal();display()
-  }
- }
- modal.onclick=e=>{if(e.target===modal||e.target.closest('.dismiss'))modal.close()}
+ const player=$('#player'),copy=$('.profile-copy')
+ const pages=[copy.innerHTML,
+ '<small>02 / Tools</small><h3>My desk.</h3><p>I plan screens in Figma, draw in Illustrator and Procreate, and use After Effects to try out movement. HTML and CSS bring my layouts into the browser.</p>',
+ '<small>03 / Off duty</small><h3>One more round.</h3><p>When I put the laptop away, I pick up a controller. I also write fantasy stories set in Malaysia.</p>']
+ const tabs=[...document.querySelectorAll('.profile-tabs button')]
+ tabs.forEach((button,i)=>button.onclick=()=>{
+  tabs.forEach(t=>t.setAttribute('aria-pressed',t===button))
+  copy.innerHTML=pages[i]
+  $('.profile-pad header b').textContent='JM / 0'+(i+1)
+ })
  let taps=0,reset,quip
  function mood(state,msg){
   player.dataset.mood=state
   player.querySelector('span').textContent=msg
  }
- function play(){taps=0;mood('play','Tap Kern ↘')}
+ function play(){taps=0;mood('play','')}
  player.onclick=()=>{
   if(player.dataset.mood==='throw')return
   clearTimeout(reset);clearTimeout(quip)
@@ -711,8 +715,4 @@ if(page==='about'){
   }
   reset=setTimeout(play,taps===3?10000:5500)
  }
- setInterval(()=>{
-  if(taps||document.hidden||modal.open||motion.matches||player.getBoundingClientRect().bottom<0)return
-  mood('mad','@#!%!!');quip=setTimeout(play,1350)
- },18000)
 }

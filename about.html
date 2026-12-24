@@ -292,9 +292,9 @@ if(currentPage==='home' && (!location.hash || location.hash==='#home') && !match
  <p>Centre one sticker or either side of the postcard in the camera. Tap the artwork to play.</p>
  <div class="ar-actions">
   <a class="link" href="#scan">Open AR camera<svg aria-hidden="true" class="mark-link" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 21 20 4M4.5 4H20v15.5"/></svg></a>
-  <a class="link ar-download" href="./downloads/Kern-Postcard-and-Stickers.pdf" download="Kern-Postcard-and-Stickers.pdf" aria-describedby="ar-file">Download PDF<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg></a>
+  <a class="link ar-download" href="./downloads/Kern-Postcard-and-Stickers.pdf" download="Kern-Postcard-and-Stickers.pdf">Download PDF<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg></a>
  </div>
- <span id="ar-file">Both postcard sides + 3 sticker sheets · 2.3 MB</span></div>
+ </div>
 </section>
 <dialog id="scanner" aria-label="Kern AR camera">
  <div id="cam-stage">
@@ -307,21 +307,14 @@ if(currentPage==='home' && (!location.hash || location.hash==='#home') && !match
  <div class="cam-controls" hidden><div class="cam-label"><div role="status" id="cam-status"></div><button id="auto">Scan</button></div><div id="prints"></div></div>
 </dialog>
 
-<section class="room" aria-label="Jonah’s desk">
-<div class="room-title">After <i>hours.</i></div>
-<button id="player" type="button" aria-label="Distract Kern while he plays"><img src="./media/kern.webp" alt=""><span aria-live="polite">Tap Kern ↘</span></button>
-<button class="post" aria-label="Open my postcard"><img src="./prints/0.jpg" alt=""><span>Flip postcard ↗</span></button>
-<button class="tablet" aria-label="Open sketch tablet"><img src="./media/arta40b5.webp" alt=""><span>Sketchbook ↗</span></button>
-<a href="#about">Meet Jonah ↓</a>
-</section>
-<dialog id="inspect"><button class="dismiss" aria-label="Close">×</button><button class="object"><img alt=""><span></span></button></dialog>
-<section id="about"><figure><img src="./media/jonah-switch.webp" alt="Jonah Mong holding a handheld game console" width="724" height="1086" loading="lazy"><figcaption>Jonah Mong &nbsp; / &nbsp; Kajang, MY</figcaption></figure>
-<div><small>About me</small><h2>Hi, I’m <i>Jonah.</i></h2>
-<p>I study Graphic Design &amp; Multimedia at Universiti Tunku Abdul Rahman. My favourite part of designing a website is watching someone use it for the first time.</p>
-<p>I sketch the flow in Figma, build it in the browser and try it on a phone. If a visitor has to hunt for the next step, that’s where I start again.</p>
-<details><summary>Web design &amp; development</summary>Figma wireframes and prototypes, WordPress, Elementor and GitHub Pages. Basic HTML, CSS and Java.</details>
-<details><summary>Visual design &amp; motion</summary>Illustrator, Photoshop, InDesign, Adobe XD, Procreate and After Effects for print, storyboards and moving type.</details>
-<details><summary>Experiments</summary>I explore ChatGPT, Codex, Gemini, Higgsfield and Figma Weave for creative experiments and early visual ideas. Kern, my checkerboard mascot, is one of my experiments in giving an interface a personality.</details></div>
+<section class="room" id="about" aria-label="About Jonah">
+<h2 class="room-title">Hi, I’m <i>Jonah.</i></h2>
+<div class="profile-pad">
+<header><small>Kajang, MY</small><b>JM / 01</b></header>
+<figure><img src="./media/jonah-switch.webp" alt="Jonah holding a handheld console"></figure>
+<div class="profile-copy"><small>01 / About me</small><h3>Designer &amp; gamer.</h3><p>I’m a Graphic Design &amp; Multimedia student at UTAR. I like making websites and watching what people try to click first.</p></div>
+<div class="profile-tabs"><button aria-pressed="true">Me</button><button aria-pressed="false">Tools</button><button aria-pressed="false">Off duty</button></div></div>
+<button id="player" type="button" aria-label="Kern playing a mobile game"><img src="./media/kern.webp" alt=""><span aria-live="polite"></span></button>
 </section>
 <footer id="contact"><div class="contact-intro"><p>For web projects, collaborations and internship opportunities.</p></div><small>Have a website in mind?</small><h2><a href="mailto:mongjonah1229@gmail.com">Let’s <i>talk</i><svg aria-hidden="true" class="mark-link" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 21 20 4M4.5 4H20v15.5"/></svg></a></h2>
 <div class="email"><a href="mailto:mongjonah1229@gmail.com">mongjonah1229@gmail.com</a><button id="copy">Copy</button></div>

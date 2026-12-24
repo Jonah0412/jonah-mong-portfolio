@@ -218,15 +218,23 @@ export function mountKern(button,home,motion,deskMode=false,role=''){
  }
  function act(){
   const run=role==='run',m=button.dataset.mood,angry=m==='mad',t=motion.matches?0:time
+  if(role==='artist'){
+   rig.scale.setScalar(1.18)
+   rig.position.set(0,-.46+.1*Math.sin(3*t),0)
+   rig.rotation.set(.1,.3*Math.sin(1.5*t),.08*Math.cos(3*t))
+   arms.forEach((a,i)=>a.rotation.set(.43,0,(i?1:-1)*(-.85+.56*Math.sin(3*t+i*3))))
+   eyes.forEach(({iris})=>iris.rotation.set(-.26,.4*Math.sin(t*1.5),0))
+   return
+  }
   if(m==='throw'&&lastMood!==m)thrown=time
   lastMood=m
   const toss=m==='throw'?clamp((time-thrown)/.75,0,1):0
   slump+=((m==='sulk'?1:0)-slump)*(motion.matches?1:.12)
   stride=Number(button.dataset.distance||0)*.047
   const step=Math.sin(stride),hop=Math.abs(Math.cos(stride))
-  rig.scale.setScalar(run?1.45:1.1)
-  rig.position.set(0,run?-.33+.38*hop:.19+.045*Math.sin(t*4)-slump*.14,0)
-  rig.rotation.set(run?.25:.13+.12*slump,run?.87:-.22+slump*1.51,run?-.14:angry?.13*Math.sin(t*32):.04*Math.sin(t*3)-slump*.17)
+  rig.scale.setScalar(run?1.16:1.1)
+  rig.position.set(0,run?-.48+.38*hop:.19+.045*Math.sin(t*4)-slump*.14,0)
+  rig.rotation.set(run?.25:.13+.12*slump,run?.56:-.22+slump*1.51,run?-.14:angry?.13*Math.sin(t*32):.04*Math.sin(t*3)-slump*.17)
   for(const {eye,iris,dir} of eyes){
    eye.scale.y=blink.value*(angry?.7:1-.46*slump)
    eye.rotation.z=dir*(angry?.45:.29*slump)
@@ -235,7 +243,13 @@ export function mountKern(button,home,motion,deskMode=false,role=''){
   for(let i=0;i<2;i++){
    const side=i?1:-1,a=arms[i]
    legs[i].rotation.set(run?side*step*1.1:-1.12,side*.21,side*.19)
-   if(run){a.rotation.set(2.86+side*step*1.25,0,side*.35);continue}
+   if(run){
+    a.position.set(side*1.51,-.12,.5)
+    a.rotation.order='ZXY'
+    a.rotation.set(2.72+side*step*.92,0,side*.67)
+    a.scale.y=1.13
+    continue
+   }
    a.position.set(side*1.16,-.64,.88)
    a.rotation.order='ZXY'
    a.rotation.set(1.76+.065*Math.sin(t*14+i*3)-Math.sin(toss*Math.PI)*1.21,side*(-.44-.78*slump),side*(-.4-.68*slump))
