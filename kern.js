@@ -85,7 +85,7 @@ function loft(rings){
  return geo
 }
 
-export function mountKern(button,home,motion,deskMode=false){
+export function mountKern(button,home,motion,deskMode=false,role=''){
  const canvas=document.createElement('canvas')
  canvas.setAttribute('aria-hidden','true')
  const options={alpha:true,antialias:true,powerPreference:'low-power'}
@@ -170,7 +170,7 @@ export function mountKern(button,home,motion,deskMode=false){
  let desk=null,working=false,changed=-12,pose=0,from=0,throwAt=-100,throwing=false
  let lastActivity=performance.now(),emotion=0
  const resetIdle=()=>{lastActivity=performance.now();emotion=0;button.dataset.emotion='neutral'}
- if(!deskMode){for(const event of ['pointermove','pointerdown','keydown','scroll','touchstart'])window.addEventListener(event,resetIdle,{passive:true});document.addEventListener('visibilitychange',resetIdle)}
+ if(!deskMode&&!role){for(const event of ['pointermove','pointerdown','keydown','scroll','touchstart'])window.addEventListener(event,resetIdle,{passive:true});document.addEventListener('visibilitychange',resetIdle)}
  if(deskMode){
   desk=group(scene)
   const silver=paint([.67,.7,.85]),edge=paint([.13,.16,.27])
@@ -199,6 +199,53 @@ export function mountKern(button,home,motion,deskMode=false){
    lookX=clamp((e.clientX-r.left-r.width*.5)/(r.width*.6),-1,1)
    lookY=clamp((e.clientY-r.bottom+r.height*.22)/(r.width*.6),-1,1)
   },{passive:true})
+ }
+ let phone,thrown=-10,lastMood='',stride=0,slump=0
+ if(role==='play'){
+  const sofa=paint([.32,.24,.72]), seat=paint([.53,.43,.91]), trim=paint([.25,.23,.4])
+  const box=(parent,w,h,d,r,m,x,y,z)=>mesh(parent,new RoundedBoxGeometry(w,h,d,6,r),m,x,y,z)
+  box(scene,7.6,2.9,1.4,.59,sofa,0,-.8,-1.65)
+  box(scene,7,1.45,3.6,.54,seat,0,-2.18,0)
+  for(const d of [-1,1]){
+   box(scene,1.2,2.2,3.8,.54,sofa,d*3.04,-1.52,.05)
+   box(scene,2.92,2.24,.88,.42,seat,d*1.49,-.61,-1.13)
+  }
+  phone=group(body)
+  box(phone,2.01,.96,.16,.08,trim,0,0,0)
+  box(phone,1.96,.92,.14,.064,black,0,0,.035)
+  for(let j=0;j<2;j++)oval(phone,trim,.72,.19-j*.29,.12,.12,.12,.04)
+  for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)if((i+j)%2===0)box(phone,.114,.114,.024,.01,violet,i*.12,j*.12,.113)
+ }
+ function act(){
+  const run=role==='run',m=button.dataset.mood,angry=m==='mad',t=motion.matches?0:time
+  if(m==='throw'&&lastMood!==m)thrown=time
+  lastMood=m
+  const toss=m==='throw'?clamp((time-thrown)/.75,0,1):0
+  slump+=((m==='sulk'?1:0)-slump)*(motion.matches?1:.12)
+  stride=Number(button.dataset.distance||0)*.047
+  const step=Math.sin(stride),hop=Math.abs(Math.cos(stride))
+  rig.scale.setScalar(run?1.45:1.1)
+  rig.position.set(0,run?-.33+.38*hop:.19+.045*Math.sin(t*4)-slump*.14,0)
+  rig.rotation.set(run?.25:.13+.12*slump,run?.87:-.22+slump*1.51,run?-.14:angry?.13*Math.sin(t*32):.04*Math.sin(t*3)-slump*.17)
+  for(const {eye,iris,dir} of eyes){
+   eye.scale.y=blink.value*(angry?.7:1-.46*slump)
+   eye.rotation.z=dir*(angry?.45:.29*slump)
+   iris.rotation.set(run?0:.46-slump*.54,-dir*.24+(run?.25:0),0)
+  }
+  for(let i=0;i<2;i++){
+   const side=i?1:-1,a=arms[i]
+   legs[i].rotation.set(run?side*step*1.1:-1.12,side*.21,side*.19)
+   if(run){a.rotation.set(2.86+side*step*1.25,0,side*.35);continue}
+   a.position.set(side*1.16,-.64,.88)
+   a.rotation.order='ZXY'
+   a.rotation.set(1.76+.065*Math.sin(t*14+i*3)-Math.sin(toss*Math.PI)*1.21,side*(-.44-.78*slump),side*(-.4-.68*slump))
+   a.scale.y=1.22
+  }
+  if(phone){
+   phone.visible=m!=='sulk'&&toss<1
+   phone.position.set(4.6*toss,-.87+.04*Math.sin(t*14)+8*toss-5*toss*toss,1.99)
+   phone.rotation.set(-.34+toss*6,toss*4,.07*Math.sin(t*6)-toss*9)
+  }
  }
  function office(){
   const flight=time-throwAt
@@ -304,7 +351,7 @@ export function mountKern(button,home,motion,deskMode=false){
    o.rotation.set(t*5,i+t*5,i+t*4)
    o.scale.setScalar(Math.max(0,Math.sin(t*Math.PI/1.14))**.76)
   })
-  if(!deskMode){
+  if(!deskMode&&!role){
    const inactive=(now-lastActivity)/1000
    const state=inactive<120?0:1+Math.floor((inactive-120)/12)%3
    if(state!==emotion){emotion=state;button.dataset.emotion=['neutral','curious','sleepy','excited'][state]}
@@ -312,13 +359,14 @@ export function mountKern(button,home,motion,deskMode=false){
    if(state===2){eyes.forEach(({eye})=>eye.scale.y=.36+.14*Math.sin(time*1.7));rig.position.y-=.21;rig.rotation.x+=.13;arms[0].rotation.z=.99;arms[1].rotation.z=-.99}
    if(state===3){rig.position.y+=.21*Math.abs(Math.sin(time*4));arms[0].rotation.z=.36+.42*Math.sin(time*8);arms[1].rotation.z=-.36-.42*Math.sin(time*8)}
   }
+  if(role)act()
   if(deskMode)office()
   renderer.render(scene,camera)
   raf=requestAnimationFrame(loop)
  }
  function update(){
-  const on=!stopped&&visible&&!document.hidden&&(deskMode||!motion.matches)&&!document.querySelector('dialog[open]')
-  button.classList.toggle('rendered',on||((deskMode||!motion.matches)&&!stopped))
+  const on=!stopped&&visible&&!document.hidden&&(deskMode||role==='play'||!motion.matches)&&!document.querySelector('dialog[open]')
+  button.classList.toggle('rendered',on||((deskMode||role==='play'||!motion.matches)&&!stopped))
   if(on===running)return
   running=on
   if(on){prev=performance.now();loop(prev)}
@@ -330,7 +378,7 @@ export function mountKern(button,home,motion,deskMode=false){
   turn+=tau*(spinCount++%2?-1:1)
   vy=0;nextBlink=time+.09
  }
- if(!deskMode){
+ if(!deskMode&&!role){
  home.addEventListener('pointermove',e=>{
   if(e.pointerType==='touch'&&!grab)return
   lookX=clamp((e.clientX/innerWidth-.5)*2,-1,1)

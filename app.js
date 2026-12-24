@@ -550,6 +550,8 @@ for(const summary of document.querySelectorAll('#about summary')){
 if(page==='work'){gallery.hidden=true;index.hidden=false;$('#mode').innerHTML='<span class="gridicon">◫</span> View gallery'}
 const modelReady=import('./kern.js').then(({mountKern})=>{
   const desk=$('.peek')
+  if(page==='home')mountKern($('#runner'),$('.course'),motion,false,'run')
+  if(page==='about')mountKern($('#player'),$('.room'),motion,false,'play')
   const lazyDesk=new IntersectionObserver(([e])=>{
    if(!e.isIntersecting)return
    lazyDesk.disconnect()
@@ -652,3 +654,65 @@ syncScroll()
 
 import {setupCamera} from './camera.js'
 setupCamera()
+
+if(page==='home'){
+ const track=$('#trail'),line=$('.painted'),runner=$('#runner'),course=$('.course')
+ const len=track.getTotalLength()
+ line.style.strokeDasharray=len
+ let last=0
+ function trace(){
+  const r=course.getBoundingClientRect()
+  const progress=motion.matches?1:Math.max(0,Math.min(1,(innerHeight*.64-r.top)/(r.height+innerHeight*.12)))
+  const at=len*progress,p=track.getPointAtLength(at),next=track.getPointAtLength(at+2)
+  line.style.strokeDashoffset=len-at
+  runner.style.left=p.x/10+'%'
+  runner.style.top=p.y/11+'%'
+  if(last!==at)runner.style.transform='translate(-50%,-78%) scaleX('+((next.x-p.x)*(at-last)>0?1:-1)+')'
+  runner.dataset.distance=String(at)
+  last=at
+ }
+ addEventListener('scroll',trace,{passive:true});addEventListener('resize',trace);trace()
+}
+if(page==='about'){
+ const modal=$('#inspect'),object=$('.object'),player=$('#player')
+ for(const [selector,files,labels] of [
+  ['.post',['prints/0.jpg','prints/1.jpg'],['Postcard front','Postcard back']],
+  ['.tablet',['media/arta40b5.webp','folio/dream1.webp','folio/shell2.webp'],['Mulut Tempayan','Surreal Dreamscape','Shell Style Frames']]
+ ]){
+  $(selector).onclick=()=>{
+   let n=0
+   function display(){
+    object.querySelector('img').src='./'+files[n]
+    object.querySelector('img').alt=labels[n]
+    object.querySelector('span').textContent=labels[n]+(files.length===2?' · Flip ↻':' · Next →')
+    if(!motion.matches)object.animate([{transform:'rotateY(65deg) scale(.88)'},{transform:'none'}],{duration:350})
+   }
+   object.onclick=()=>{n=(n+1)%files.length;display()}
+   modal.showModal();display()
+  }
+ }
+ modal.onclick=e=>{if(e.target===modal||e.target.closest('.dismiss'))modal.close()}
+ let taps=0,reset,quip
+ function mood(state,msg){
+  player.dataset.mood=state
+  player.querySelector('span').textContent=msg
+ }
+ function play(){taps=0;mood('play','Tap Kern ↘')}
+ player.onclick=()=>{
+  if(player.dataset.mood==='throw')return
+  clearTimeout(reset);clearTimeout(quip)
+  if(taps===3)return play()
+  taps++
+  if(taps===1)mood('focus','Oi! Ranked match!')
+  if(taps===2)mood('mad','@#!%!!')
+  if(taps===3){
+   mood('throw','Aiyooo!')
+   quip=setTimeout(()=>mood('sulk','Hmph. Rematch?'),motion.matches?0:850)
+  }
+  reset=setTimeout(play,taps===3?10000:5500)
+ }
+ setInterval(()=>{
+  if(taps||document.hidden||modal.open||motion.matches||player.getBoundingClientRect().bottom<0)return
+  mood('mad','@#!%!!');quip=setTimeout(play,1350)
+ },18000)
+}
