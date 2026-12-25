@@ -3,7 +3,6 @@ const directory = document.querySelector('.web-directory')
 const filters = [...directory.querySelectorAll('[data-filter]')]
 const entries = [...directory.querySelectorAll('[data-sector]')]
 const toggle = directory.querySelector('#web-toggle')
-const summary = directory.querySelector('#web-count')
 const narrow = matchMedia('(max-width: 600px)')
 let sector = 'all'
 let expanded = false
@@ -19,8 +18,7 @@ function showSites() {
   for (const button of filters) {
     button.setAttribute('aria-pressed', button.dataset.filter === sector)
   }
-  summary.textContent = (expanded ? total : Math.min(limit, total)) + ' of ' + total + ' websites'
-  toggle.textContent = expanded ? 'Show fewer' : 'Show all ' + total
+  toggle.textContent = expanded ? 'Show fewer' : 'Show all'
   toggle.hidden = total <= limit
   toggle.setAttribute('aria-expanded', expanded)
 }

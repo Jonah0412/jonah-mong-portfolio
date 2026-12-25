@@ -48,14 +48,9 @@ menuNav()
 function menuNav(){document.querySelector('[data-nav='+page+']')?.setAttribute('aria-current','page')}
 function fit(){}
 const tab=$('#tab'),menu=$('#menu'),detail=$('#detail'),project=$('#project'),kern=$('#kern')
-let pull,drag
-function openMenu(){displayMenu()}
-tab.onclick=openMenu
-tab.onpointerdown=e=>{pull=e.clientY;tab.setPointerCapture(e.pointerId)}
-tab.onpointermove=e=>{if(pull!=null)tab.style.transform='translateY('+Math.max(0,Math.min(82,e.clientY-pull))+'px)'}
-tab.onlostpointercapture=()=>{tab.style.transform='';pull=null}
-tab.onpointerup=e=>{if(pull!=null&&e.clientY-pull>20)openMenu()}
-menu.onclick=e=>{if(e.target.closest('a,button'))menu.close()}
+let drag
+tab.onclick=displayMenu
+tab.disabled=false
 menu.onclose=()=>tab.setAttribute('aria-expanded','false')
 $('#home').onpointermove=e=>{
  if(motion.matches||drag||e.pointerType!=='mouse')return
@@ -110,40 +105,37 @@ document.addEventListener('click',e=>{
  if(link.matches('.skip'))goal.setAttribute('tabindex','-1'),goal.focus({preventScroll:true})
 })
 let menuAnim
+const menuLinks=[...menu.querySelectorAll('[data-nav]')]
+function preview(dest){
+ for(const img of menu.querySelectorAll('[data-art]'))img.classList.toggle('shown',img.dataset.art===dest)
+}
+for(const link of menuLinks)link.onpointerenter=link.onfocus=()=>preview(link.dataset.nav)
+menu.querySelector('nav').onpointerleave=()=>preview(page)
 function displayMenu(){
  if(menu.open)return
- still();menu.showModal();scheduleLook();tab.setAttribute('aria-expanded','true')
+ still();menuAnim?.kill();menu.showModal();preview(page);tab.setAttribute('aria-expanded','true')
  if(motion.matches)return
- menuAnim?.kill()
- const checks=document.createElement('div')
- checks.className='checks39'
- checks.setAttribute('aria-hidden','true')
- for(let i=0;i<40;i++)checks.appendChild(document.createElement('i'))
- menu.appendChild(checks)
- menu.addEventListener('close',()=>{checks.remove();gsap.set('#menu nav a',{clearProps:'opacity'})},{once:true})
- menuAnim=gsap.timeline()
- .to(checks.children,{scale:0,rotation:8,stagger:{grid:[5,8],from:7,amount:.29},duration:.27,onComplete:()=>checks.remove()},.14)
- .fromTo('#menu nav a',{opacity:0},{opacity:1,stagger:.038,duration:.32,ease:'power3.out',clearProps:'opacity'},.21)
- .fromTo('.menu-face',{yPercent:115},{yPercent:0,duration:.73,ease:'back.out(1.25)',clearProps:'transform'},.3)
+ menuAnim=gsap.timeline({defaults:{ease:'power3.out',clearProps:'transform,opacity'}})
+ .fromTo(menu,{yPercent:-100},{yPercent:0,duration:.49})
+ .fromTo(menuLinks,{y:38,opacity:0},{y:0,opacity:1,duration:.45,stagger:.045},.13)
+ .fromTo('.album',{rotation:8,y:46,opacity:0},{rotation:0,y:0,opacity:1,duration:.56},.13)
 }
 function hideMenu(instant=false){
  menuAnim?.kill()
- const done=()=>{menu.close();menu.style.clipPath=''}
+ const done=()=>{menu.close();gsap.set([menu,...menuLinks,$('.album')],{clearProps:'transform,opacity'})}
  if(instant||motion.matches){done();return}
- menuAnim=gsap.to(menu,{clipPath:'ellipse(8% 0% at 92% 0%)',duration:.46,ease:'power3.inOut',onComplete:done})
+ menuAnim=gsap.to(menu,{yPercent:-101,duration:.35,ease:'power3.inOut',onComplete:done})
 }
 menu.oncancel=e=>{e.preventDefault();hideMenu()}
 menu.onclick=e=>{
  const link=e.target.closest('a')
- if(link){
-  if(e.defaultPrevented)return
-  if(!link.getAttribute('href').startsWith('#')){hideMenu(true);return}
-  if(link.hash.includes('/')){hideMenu(true);return}
-  e.preventDefault()
-  if(location.hash!==link.hash)history.pushState(null,'',link.hash)
-  navigate(document.getElementById(link.hash.slice(1)))
-  hideMenu()
- }else if(e.target.closest('button'))hideMenu()
+ if(e.target.closest('button'))return hideMenu()
+ if(!link||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
+ if(link.dataset.nav===page||link.hash==='#camera'&&page==='home'){
+  e.preventDefault();hideMenu(true)
+  history.replaceState(null,'',location.pathname+location.search+link.hash)
+  navigate(link.hash?$('#camera'):document.body)
+ }else if(link.protocol==='mailto:')hideMenu(true)
 }
 if(matchMedia('(hover:hover) and (pointer:fine)').matches){
  for(const el of document.querySelectorAll('.baseline a b,#mode,#copy,.reel-tools button')){
@@ -235,7 +227,7 @@ projects.forEach((p,i)=>{
   if(block||position!==current){e.preventDefault();if(!block)select(position)}
  }
  deck.append(slide)
- index.insertAdjacentHTML('beforeend','<a href="'+path(p)+'"><img loading="lazy" src="'+cover(p)+'" alt=""><small>'+num(i)+' / '+p.kind+'</small><span>'+p.name+'<svg aria-hidden="true" class="mark-link" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 21 20 4M4.5 4H20v15.5"/></svg></span></a>')
+ index.insertAdjacentHTML('beforeend','<a href="'+path(p)+'"><img loading="lazy" src="'+cover(p)+'" alt=""><span>'+p.name+'<svg aria-hidden="true" class="mark-link" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 21 20 4M4.5 4H20v15.5"/></svg></span></a>')
  const designed=coverDesign(p,media)
  if(designed)index.lastElementChild.querySelector('img').outerHTML=designed
 })
@@ -248,7 +240,6 @@ function filterWork(group){
  selection=group==='assignment'?assignments:group==='client'?clients:projects
  count=selection.length
  seek.max=count
- $('#work-total').textContent='('+num(count-1)+')'
  for(const button of groupButtons)button.setAttribute('aria-pressed',button.dataset.work===group)
  cardList=[]
  projects.forEach((p,i)=>{
@@ -257,7 +248,6 @@ function filterWork(group){
   slide.hidden=item.hidden=position<0
   if(position<0)return
   cardList.push(slide)
-  item.querySelector('small').textContent=num(position)+' / '+p.kind
  })
  label(0,false);paintDeck()
 }
@@ -293,7 +283,7 @@ function label(i,animate=true){
  seek.value=current+1
  seek.setAttribute('aria-valuetext',p.name+', '+(current+1)+' of '+count)
  seek.style.setProperty('--progress',100*current/(count-1)+'%')
- $('#category').textContent=num(current)+' / '+num(count-1)+'    —    '+p.kind
+ $('#category').hidden=true
  $('#selected').href=path(p);$('#selected').textContent=p.name
  if(animate&&previous!==current&&!motion.matches){
   gsap.fromTo('.controls h3,#category',{y:12,opacity:.3},{y:0,opacity:1,duration:.36,ease:'power3.out',overwrite:true,stagger:.035})
@@ -388,7 +378,7 @@ function show(p){
   const caption='Concept artwork · '+p.sector
   detail.innerHTML=`<div class="feature client-view">
    <div class="client-lead">
-    <div><small>${num(i)} / ${num(sequence.length-1)} &nbsp; · &nbsp; ${p.kind}</small>
+    <div>
     <h2>${p.name}</h2><p>${p.sector}</p>${action}</div>
     <figure><button class="enlarge" aria-label="Enlarge ${p.name} image"><img src="${p.cover}" alt="${p.name} — ${caption}"></button>
     <figcaption>${caption}</figcaption></figure>
@@ -398,11 +388,11 @@ function show(p){
  }else if(p.id!=='kke'){
   detail.innerHTML=exhibit(p,next,media)
   activateExhibit(detail,project,motion)
- }else detail.innerHTML='<div class="meta">'+num(i)+' / '+num(sequence.length-1)+' &nbsp; · &nbsp; '+p.kind+'</div><h2>'+p.name+'</h2><div class="lead">'+image(p.id==='kke'?'case1b8':p.id,p.name+' cover')+'<div><small>'+p.role+'</small><h3 style="margin-top:.45em">'+p.headline+'</h3><p>'+p.intro+'</p>'+
+ }else detail.innerHTML='<div class="meta">'+p.kind+'</div><h2>'+p.name+'</h2><div class="lead">'+image(p.id==='kke'?'case1b8':p.id,p.name+' cover')+'<div><small>'+p.role+'</small><h3 style="margin-top:.45em">'+p.headline+'</h3><p>'+p.intro+'</p>'+
  (p.id==='kke'?'<a class="link" href="https://kkecleaningservice.com/" target="_blank" rel="noopener">Visit website<svg aria-hidden="true" class="mark-link" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 21 20 4M4.5 4H20v15.5"/></svg></a>':'')+
  '<a class="link external" href="https://www.behance.net/gallery/'+p.url+'" target="_blank" rel="noopener">Behance<svg aria-hidden="true" class="mark-link" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 21 20 4M4.5 4H20v15.5"/></svg></a></div></div>'+
  p.sections.map(([name,copy,keys])=>'<div class="note"><h3>'+name+'</h3><p>'+copy+'</p></div><div class="frames">'+keys.map((key,j)=>'<button class="enlarge" aria-label="Enlarge '+name+' image '+(j+1)+'">'+image(key,p.name+' · '+name+' — '+(j+1))+'</button>').join('')+'</div>').join('')+
- '<a class="nextcase" href="'+path(next)+'"><small>Next project / '+num(nextIndex)+'</small>'+next.name+'<svg aria-hidden="true" class="mark-link" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 21 20 4M4.5 4H20v15.5"/></svg></a>'
+ '<a class="nextcase" href="'+path(next)+'"><small>Next project</small>'+next.name+'<svg aria-hidden="true" class="mark-link" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 21 20 4M4.5 4H20v15.5"/></svg></a>'
  if(p.id==='kke')attachComparison()
  if(!p.cover && p.id!=='kke'){const tools={reel:'After Effects',photo:'Photoshop',ps:'After Effects',mulut:'Procreate · Illustrator',type:'Photoshop · Illustrator',style:'Illustrator · After Effects',surreal:'Photoshop',mwc:'After Effects'};const notes={reel:['Editing direction','The reel moves from a branded title into advertising, product imagery and screen-based work. Watching the sequence as a whole demonstrates how visual hierarchy carries between cuts.'],photo:['Visual direction','The neutral backdrop lets the television, radio and dark clothing create a compact visual palette. The three finished photographs explore angle, framing and eye contact rather than retelling a single pose.'],ps:['Motion structure','The chapter markers let viewers compare console generations without scrubbing the entire film. Repeated circular disc forms and controller symbols give the sequence continuity as each era changes.'],mulut:['Reading experience','The cover establishes the forest setting, while paired spreads preserve the rhythm of a bound book. The illustrated phone theme extends that world beyond the printed story.'],type:['Layout system','Ten posters explore distinct visual responses to sound, networks and hardware. Repeated square formats keep the collection cohesive while different type treatments give each message its own character.'],style:['Storyboard structure','The nine stills establish a nighttime drive, introduce a battery problem, and resolve it at a charging station. The frame selector shows how colour and composition guide the viewer from scene to scene.'],surreal:['Image construction','The triptych establishes a visual language of impossible landscapes. The pencil sketch and source materials show the difference between the initial composition and the finished photographic composite.'],mwc:['Format and rhythm','The portrait format places words in a tall visual field, so scale changes and stacked type can generate motion without requiring a complex background. The still strip makes the changing layouts easier to compare.']};mountPresentation(detail,p,media,tools[p.id],notes[p.id]);const block=document.createElement('section');block.className='case-notes';block.innerHTML='<small>'+p.kind+' · Assignment</small><h3>'+p.headline+'</h3><div class="case-process">'+[...p.sections,notes[p.id]].map(([name,copy])=>'<div><h4>'+name+'</h4><p>'+copy+'</p></div>').join('')+'</div>'+(tools[p.id]?'<p class="software-label"><strong>Software</strong> '+tools[p.id]+'</p>':'');detail.querySelector('.endnote')?.before(block)}
  if(!project.open)project.showModal()
@@ -652,12 +642,12 @@ if(splash&&!splash.hidden){
  boot(splash,[modelReady,kern.querySelector('img').decode(),document.fonts.ready],enterHome)
 }else enterHome()
 
-// The menu uses pupil motion within the original eye silhouettes.
+// The perch uses pupil motion within the original eye silhouettes.
 const faces=[...document.querySelectorAll('.gaze')]
 let pointer=null,gazeFrame=0
 function look(){
  gazeFrame=0
- if(!menu.open)return
+ if(menu.open||!faces.length)return
  const active=faces[0]
  const r=active.getBoundingClientRect()
  if(!r.width||r.top>innerHeight||r.bottom<0)return
@@ -667,7 +657,7 @@ function look(){
   const dy=pointer ? pointer.y-box.top-box.height*.51 : 0
   const distance=Math.hypot(dx,dy,box.width*.95)
   const x=dx/distance*69
-  const y=pointer ? dy/distance*59 : -30
+  const y=pointer ? dy/distance*35-18 : -30
   eye.firstElementChild.style.transform='translate('+x+'%,'+y+'%)'
  }
 }
@@ -714,13 +704,20 @@ if(page==='home'){
  let last=0
  function trace(){
   const r=course.getBoundingClientRect()
-  const progress=motion.matches?1:Math.max(0,Math.min(1,(innerHeight*.64-r.top)/(r.height+innerHeight*.12)))
+  const progress=motion.matches?1:clamp01((innerHeight*.74-r.top)/r.height)
   const at=len*progress,p=track.getPointAtLength(at),next=track.getPointAtLength(at+2)
   line.style.strokeDashoffset=len-at
   runner.style.left=p.x/10+'%'
   runner.style.top=p.y/11+'%'
   if(last!==at)runner.style.transform='translate(-50%,-78%) scaleX('+((next.x-p.x)*(at-last)>0?1:-1)+')'
   runner.dataset.distance=String(at)
+  const handoff=clamp01((progress-.93)/.07)
+  runner.style.opacity=1-clamp01(handoff*2.2)
+  const peek=clamp01((handoff-.22)/.78)
+  const perch=$('.perch')
+  perch.style.transform='translate(-50%,'+(10+(1-peek)*55)+'%)'
+  perch.style.opacity=peek
+  perch.style.visibility=peek?'visible':'hidden'
   last=at
  }
  addEventListener('scroll',trace,{passive:true});addEventListener('resize',trace);trace()

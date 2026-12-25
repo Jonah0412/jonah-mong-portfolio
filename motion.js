@@ -1,59 +1,13 @@
-// A short handoff between independent HTML documents. No router or history interception.
 const reduce=matchMedia('(prefers-reduced-motion: reduce)')
-const pages={'index.html':'home','work.html':'work','about.html':'about','contact.html':'contact'}
-const page=document.body.dataset.page
-const portrait='<div class="mini-k"><i></i><i></i><b></b><b></b><em></em><em></em></div>'
-const sheets=['type-02','shell2','dream1'].map(file=>'./folio/'+file+'.webp')
-function warm(){
- for(const src of sheets){const image=new Image();image.src=src;image.decode().catch(()=>{})}
-}
-if(!reduce.matches){
- if(window.requestIdleCallback)requestIdleCallback(warm,{timeout:1500})
- else setTimeout(warm,700)
-}
-const motifs={
- home:portrait,
- work:'<div class="proofs">'+sheets.map(src=>'<i><img alt="" src="'+src+'"></i>').join('')+'</div>',
- about:'<div class="stamp39"><img alt="" src="./prints/face.jpg">JONAH MONG ✳</div>',
- contact:'<div class="env39"><i>✳</i></div>'
-}
-const names={home:'Home',work:'Work',about:'About',contact:'Contact'}
-const transition=document.createElement('dialog')
-transition.id='cross39'
-transition.setAttribute('aria-label','Changing pages')
-document.body.append(transition)
-function paint(key,stage){
- transition.dataset.to=key
- transition.className=stage
- transition.innerHTML='<div class="transition-art">'+motifs[key]+'</div><strong>'+names[key]+'</strong>'
- transition.showModal()
-}
-function release(){
- transition.close()
- transition.replaceChildren()
-}
-if(window.arrival39&&!reduce.matches){
- paint(page,'incoming')
- setTimeout(release,485)
-}
-document.documentElement.classList.remove('pending39')
-window.addEventListener('pageshow',e=>{if(e.persisted){release();document.querySelector('#menu[open]')?.close()}})
-window.addEventListener('pageswap',e=>{if(transition.open)e.viewTransition?.skipTransition()})
+// Keep normal link navigation so the browser can snapshot and transition immediately.
 document.addEventListener('click',e=>{
  const a=e.target.closest('a[href]')
- if(!a||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||reduce.matches||a.hasAttribute('download')||a.target&&a.target!=='_self')return
- const url=new URL(a.href),key=pages[url.pathname.split('/').pop()]
- if(!key||key===page||url.origin!==location.origin||new URL('.',url).href!==new URL('.',location.href).href||url.hash||url.searchParams.has('ar'))return
- e.preventDefault()
- if(transition.open)return
- paint(key,'outgoing')
- const go=setTimeout(()=>{
-  try{sessionStorage.setItem('jm-nav',JSON.stringify([url.href,Date.now()]))}catch{}
-  location.assign(url.href)
-  setTimeout(release,2200)
- },370)
- transition.oncancel=()=>clearTimeout(go)
-},true)
+ if(!a||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||a.target||a.hasAttribute('download'))return
+ const url=new URL(a.href)
+ if(url.origin!==location.origin||url.pathname===location.pathname||url.hash)return
+ try{sessionStorage.setItem('jm-nav',JSON.stringify([url.href,Date.now()]))}catch{}
+})
+window.addEventListener('pageshow',e=>{if(e.persisted)document.querySelector('#menu[open]')?.close()})
 
 export function boot(splash,ready,enter){
  const bar=splash.querySelector('progress'),percent=splash.querySelector('output'),status=splash.querySelector('.boot-line')

@@ -21,7 +21,7 @@ function svg(w,h,body,ink){
 }
 export function coverDesign(p,media){
  if(!specs[p.id])return ''
- const [bg,ink,date,keys]=specs[p.id],src=keys.map(media)
+ const [bg,ink,,keys]=specs[p.id],src=keys.map(media)
  const art=(...a)=>image(src[0],...a)
  let body=rect(0,1095,bg)
  switch(p.id){
@@ -30,11 +30,10 @@ export function coverDesign(p,media){
  case 'ps':body+=art(0,237,1400,858,'slice')+label('The Evolution of Play',51,186,132);break
  case 'mulut':body+=art(520,78,833,940)+label('Mulut',52,480,157,'Georgia')+label('Tempayan',55,585,89,'Georgia')+label('A STORYBOOK',62,994,32);break
  case 'type':body+=label('TYPE PLAY',40,303,244)+image(src[0],45,353,640,640)+image(src[1],711,353,640,640);break
- case 'style':body+=art(0,0,1400,805,'slice')+label('Night drive',48,1015,171)+label('SHELL',1060,930,63)+label('01 — 09',1060,1004,53);break
+ case 'style':body+=art(0,0,1400,805,'slice')+label('Night drive',48,1015,171)+label('SHELL',1060,930,63);break
  case 'surreal':body+=src.map((s,i)=>image(s,44+i*443,235,424,805,'slice')).join('')+label('Surreal Dreamscape',49,174,137,'Georgia',400);break
  case 'mwc':body+=label('MWC',44,291,260)+label('MOBILE WORLD',765,185,64)+label('CONGRESS',765,257,64)+art(0,350,1400,745,'slice')
  }
- if(!['style','photo','surreal'].includes(p.id))body+=label(p.kind.toUpperCase()+'   /   '+date,60,58,27)
  return svg(1400,1095,body,ink)
 }
 export function mountPresentation(detail,p,media,software,notes){
