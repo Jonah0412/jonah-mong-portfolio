@@ -15,15 +15,15 @@
 <link rel="stylesheet" href="./collections.css">
 <link rel="stylesheet" href="./redesign.css">
 <link rel="stylesheet" href="./studio.css">
+<link rel="stylesheet" href="./motion.css">
 <script type="module" src="./collections.js"></script>
 <script type="module" src="./app.js"></script>
 </head>
 <body data-page="work" id="top">
 <div id="loading" role="status" aria-label="Loading Jonah Mong’s portfolio" hidden>
  <div class="loader-art" aria-hidden="true">
-  <div class="loading-mark"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div>
-  <div class="loader-caption">Jonah Mong <i>Portfolio</i></div>
-  <div class="loader-line"></div>
+  <div class="mini-k"><i></i><i></i><b></b><b></b><em></em><em></em></div>
+  <div class="boot-info"><output>0%</output><span class="boot-line">Waking up Kern…</span><progress max="100" value="0"></progress></div>
  </div>
 </div>
 <script data-start>
@@ -37,7 +37,13 @@ if(currentPage==='home' && oldHash==='#contact') location.replace('./contact.htm
 if(!location.hash && new URLSearchParams(location.search).get('ar')==='1'){
  history.replaceState(history.state,'',location.pathname+location.search+'#scan')
 }
-if(currentPage==='home' && (!location.hash || location.hash==='#home') && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+try{
+ const [target,at]=JSON.parse(sessionStorage.getItem('jm-nav')||'[]')
+ sessionStorage.removeItem('jm-nav')
+ window.arrival39=target===location.href&&Date.now()-at<4500
+ if(window.arrival39)document.documentElement.classList.add('pending39')
+}catch{}
+if(!window.arrival39 && performance.getEntriesByType('navigation')[0]?.type!=='back_forward' && currentPage==='home' && (!location.hash || location.hash==='#home') && !matchMedia('(prefers-reduced-motion: reduce)').matches){
  const splash=document.getElementById('loading')
  splash.hidden=false
  setTimeout(()=>splash.remove(),4500)

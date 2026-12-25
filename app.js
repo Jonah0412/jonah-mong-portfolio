@@ -1,3 +1,4 @@
+import {boot} from './motion.js'
 import {openDesk} from './profile.js'
 import {coverDesign,mountPresentation} from './presentation.js'
 import {gsap} from 'gsap'
@@ -114,8 +115,15 @@ function displayMenu(){
  still();menu.showModal();scheduleLook();tab.setAttribute('aria-expanded','true')
  if(motion.matches)return
  menuAnim?.kill()
- menuAnim=gsap.timeline().fromTo(menu,{clipPath:'ellipse(8% 0% at 92% 0%)'},{clipPath:'ellipse(160% 160% at 92% 0%)',duration:.65,ease:'power3.inOut'})
- .fromTo('nav a',{yPercent:68,opacity:0},{yPercent:0,opacity:1,stagger:.054,duration:.48,ease:'power3.out',clearProps:'opacity,transform'},.22)
+ const checks=document.createElement('div')
+ checks.className='checks39'
+ checks.setAttribute('aria-hidden','true')
+ for(let i=0;i<40;i++)checks.appendChild(document.createElement('i'))
+ menu.appendChild(checks)
+ menu.addEventListener('close',()=>{checks.remove();gsap.set('#menu nav a',{clearProps:'opacity'})},{once:true})
+ menuAnim=gsap.timeline()
+ .to(checks.children,{scale:0,rotation:8,stagger:{grid:[5,8],from:7,amount:.29},duration:.27,onComplete:()=>checks.remove()},.14)
+ .fromTo('#menu nav a',{opacity:0},{opacity:1,stagger:.038,duration:.32,ease:'power3.out',clearProps:'opacity'},.21)
  .fromTo('.menu-face',{yPercent:115},{yPercent:0,duration:.73,ease:'back.out(1.25)',clearProps:'transform'},.3)
 }
 function hideMenu(instant=false){
@@ -128,6 +136,7 @@ menu.oncancel=e=>{e.preventDefault();hideMenu()}
 menu.onclick=e=>{
  const link=e.target.closest('a')
  if(link){
+  if(e.defaultPrevented)return
   if(!link.getAttribute('href').startsWith('#')){hideMenu(true);return}
   if(link.hash.includes('/')){hideMenu(true);return}
   e.preventDefault()
@@ -135,6 +144,17 @@ menu.onclick=e=>{
   navigate(document.getElementById(link.hash.slice(1)))
   hideMenu()
  }else if(e.target.closest('button'))hideMenu()
+}
+if(matchMedia('(hover:hover) and (pointer:fine)').matches){
+ for(const el of document.querySelectorAll('.baseline a b,#mode,#copy,.reel-tools button')){
+  const zone=el.closest('a')||el
+  zone.addEventListener('pointermove',e=>{
+   if(motion.matches)return
+   const rect=zone.getBoundingClientRect()
+   gsap.to(el,{x:(e.clientX-rect.left-rect.width/2)*.14,y:(e.clientY-rect.top-rect.height/2)*.2,duration:.24,overwrite:'auto'})
+  })
+  zone.addEventListener('pointerleave',()=>gsap.to(el,{x:0,y:0,duration:motion.matches?0:.64,ease:'elastic.out(1,.48)',overwrite:'auto'}))
+ }
 }
 let caseAnim,origin=null,caseTimeline=0
 function aperture(anchor){
@@ -147,14 +167,34 @@ function aperture(anchor){
 }
 const full='inset(0px 0px 0px 0px round 0px)'
 const fold='inset(100% 0px 0px 0px round 0px)'
+function coverNode(){
+ return origin?.querySelector('.folio-cover,img')||null
+}
+function moveCover(reverse){
+ const source=coverNode()
+ const target=detail.querySelector('.folio-opening .folio-cover,.client-lead img,.lead img')
+ if(!source||!target||!aperture(source)||!aperture(target)||origin.hash!==location.hash&&!reverse)return
+ if(reverse&&origin.hash!=='#work/'+project.dataset.id)return
+ const start=source.getBoundingClientRect(),end=target.getBoundingClientRect()
+ const ghost=source.cloneNode(true)
+ ghost.removeAttribute('id')
+ ghost.classList.add('flight39')
+ ghost.setAttribute('aria-hidden','true')
+ project.append(ghost)
+ const box=r=>({left:r.left,top:r.top,width:r.width,height:r.height})
+ gsap.set(ghost,{position:'fixed',pointerEvents:'none',zIndex:12,objectFit:'cover',margin:0})
+ caseAnim.fromTo(ghost,box(reverse?end:start),{...box(reverse?start:end),duration:reverse?.46:.63,ease:'power3.inOut',onComplete:()=>ghost.remove()},0)
+}
 function openTransition(switching){
+ project.querySelector('.flight39')?.remove()
  caseTimeline++
  caseAnim?.kill()
  if(motion.matches){project.style.clipPath='';return}
  caseAnim=gsap.timeline()
  if(!switching){
-  const from=aperture(origin)||fold
+  const from=aperture(coverNode()||origin)||fold
   caseAnim.fromTo(project,{clipPath:from},{clipPath:full,duration:.62,ease:'power3.inOut',clearProps:'clipPath'})
+  moveCover(false)
  }else project.style.clipPath=''
  caseAnim.fromTo(project.dataset.id==='kke'?'#detail .meta,#detail h2,#detail .lead img,#detail .lead>div':'.feature > :first-child',
  {y:switching?45:65,opacity:.02,rotateX:-9},{opacity:1,y:0,rotateX:0,duration:.68,stagger:.065,ease:'power3.out',clearProps:'transform,opacity'},switching?0:.15)
@@ -171,7 +211,9 @@ function dismiss(){
  }
  $('#project video')?.pause()
  if(motion.matches){finish();return}
- caseAnim=gsap.fromTo(project,{clipPath:full},{clipPath:aperture(origin)||fold,duration:.48,ease:'power3.inOut',onComplete:finish})
+ project.querySelector('.flight39')?.remove()
+ caseAnim=gsap.timeline().fromTo(project,{clipPath:full},{clipPath:aperture(coverNode()||origin)||fold,duration:.48,ease:'power3.inOut',onComplete:finish})
+ moveCover(true)
 }
 const progress=document.createElement('div')
 progress.className='reading';progress.setAttribute('aria-hidden','true')
@@ -365,8 +407,9 @@ function show(p){
  if(!p.cover && p.id!=='kke'){const tools={reel:'After Effects',photo:'Photoshop',ps:'After Effects',mulut:'Procreate · Illustrator',type:'Photoshop · Illustrator',style:'Illustrator · After Effects',surreal:'Photoshop',mwc:'After Effects'};const notes={reel:['Editing direction','The reel moves from a branded title into advertising, product imagery and screen-based work. Watching the sequence as a whole demonstrates how visual hierarchy carries between cuts.'],photo:['Visual direction','The neutral backdrop lets the television, radio and dark clothing create a compact visual palette. The three finished photographs explore angle, framing and eye contact rather than retelling a single pose.'],ps:['Motion structure','The chapter markers let viewers compare console generations without scrubbing the entire film. Repeated circular disc forms and controller symbols give the sequence continuity as each era changes.'],mulut:['Reading experience','The cover establishes the forest setting, while paired spreads preserve the rhythm of a bound book. The illustrated phone theme extends that world beyond the printed story.'],type:['Layout system','Ten posters explore distinct visual responses to sound, networks and hardware. Repeated square formats keep the collection cohesive while different type treatments give each message its own character.'],style:['Storyboard structure','The nine stills establish a nighttime drive, introduce a battery problem, and resolve it at a charging station. The frame selector shows how colour and composition guide the viewer from scene to scene.'],surreal:['Image construction','The triptych establishes a visual language of impossible landscapes. The pencil sketch and source materials show the difference between the initial composition and the finished photographic composite.'],mwc:['Format and rhythm','The portrait format places words in a tall visual field, so scale changes and stacked type can generate motion without requiring a complex background. The still strip makes the changing layouts easier to compare.']};mountPresentation(detail,p,media,tools[p.id],notes[p.id]);const block=document.createElement('section');block.className='case-notes';block.innerHTML='<small>'+p.kind+' · Assignment</small><h3>'+p.headline+'</h3><div class="case-process">'+[...p.sections,notes[p.id]].map(([name,copy])=>'<div><h4>'+name+'</h4><p>'+copy+'</p></div>').join('')+'</div>'+(tools[p.id]?'<p class="software-label"><strong>Software</strong> '+tools[p.id]+'</p>':'');detail.querySelector('.endnote')?.before(block)}
  if(!project.open)project.showModal()
  progress.style.transform='scaleX(0)'
+ project.scrollTop=0
  openTransition(switching)
- project.scrollTop=0;$('#project .close').focus({preventScroll:true})
+ $('#project .close').focus({preventScroll:true})
 }
 function route(){
  if(viewer.open)viewer.close()
@@ -606,16 +649,7 @@ for(const [i,letter] of [...word.querySelectorAll('b')].entries()){
 
 const splash=$('#loading')
 if(splash&&!splash.hidden){
- // Wait for the hero model and fallback. A slow connection must never lock the page.
- const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms))
- const ready=Promise.allSettled([modelReady,kern.querySelector('img').decode(),document.fonts.ready,wait(1150)])
- const finish=()=>{
-  if(!splash.isConnected){enterHome();return}
-  enterHome()
-  gsap.to(splash,{yPercent:-100,duration:.62,ease:'power3.inOut',onComplete:()=>splash.remove()})
-  gsap.to('.loader-art',{yPercent:75,scale:.8,duration:.5,ease:'power2.in'})
- }
- Promise.race([ready,wait(2950)]).then(finish)
+ boot(splash,[modelReady,kern.querySelector('img').decode(),document.fonts.ready],enterHome)
 }else enterHome()
 
 // The menu uses pupil motion within the original eye silhouettes.
