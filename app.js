@@ -1,3 +1,4 @@
+import './offline.js'
 import {boot} from './motion.js'
 import {openDesk} from './profile.js'
 import {coverDesign,mountPresentation} from './presentation.js'
@@ -33,7 +34,7 @@ const freelance = Array.from(document.querySelectorAll('#site-list li'), entry =
 const clients=[kke,...freelance]
 const projects=[...assignments,...clients]
 let selection=projects
-const media=key=>key.startsWith('+')?'./folio/'+key.slice(1)+'.webp':key.startsWith('@')?'./assets/'+key.slice(1)+'.webp':'./media/'+key+'.webp'
+const media=key=>key.startsWith("~")?"./process/"+key.slice(1):key.startsWith('+')?'./folio/'+key.slice(1)+'.webp':key.startsWith('@')?'./assets/'+key.slice(1)+'.webp':'./media/'+key+'.webp'
 const covers={mwc:'@mwc-b',type:'@typeplay-a',ps:'+console',mulut:'arta40b5',surreal:'+dream1',style:'+shell2',photo:'@photo-b'}
 const cover=p=>p.cover || media(covers[p.id]||p.id)
 const image=(key,desc)=>'<img loading="lazy" src="'+media(key)+'" alt="'+desc+'">'
@@ -91,7 +92,7 @@ document.addEventListener('click',e=>{
  if(!link||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||link.hash.includes('/'))return
  const goal=document.getElementById(link.hash.slice(1))
  if(!goal)return
- if(link.closest('.jump'))filterWork('all')
+ if(link.closest('.jump')&&link.hash==='#workTitle')filterWork('assignment')
  if(link.hash==='#top'){
   e.preventDefault()
   history.replaceState(null,'',location.pathname+location.search)
@@ -106,25 +107,19 @@ document.addEventListener('click',e=>{
 })
 let menuAnim
 const menuLinks=[...menu.querySelectorAll('[data-nav]')]
-function preview(dest){
- for(const img of menu.querySelectorAll('[data-art]'))img.classList.toggle('shown',img.dataset.art===dest)
-}
-for(const link of menuLinks)link.onpointerenter=link.onfocus=()=>preview(link.dataset.nav)
-menu.querySelector('nav').onpointerleave=()=>preview(page)
 function displayMenu(){
  if(menu.open)return
- still();menuAnim?.kill();menu.showModal();preview(page);tab.setAttribute('aria-expanded','true')
+ still();menuAnim?.kill();menu.showModal();tab.setAttribute('aria-expanded','true')
  if(motion.matches)return
  menuAnim=gsap.timeline({defaults:{ease:'power3.out',clearProps:'transform,opacity'}})
- .fromTo(menu,{yPercent:-100},{yPercent:0,duration:.49})
- .fromTo(menuLinks,{y:38,opacity:0},{y:0,opacity:1,duration:.45,stagger:.045},.13)
- .fromTo('.album',{rotation:8,y:46,opacity:0},{rotation:0,y:0,opacity:1,duration:.56},.13)
+ .fromTo(menu,{opacity:0},{opacity:1,duration:.25})
+ .fromTo(menuLinks,{yPercent:18,opacity:0},{yPercent:0,opacity:1,duration:.54,stagger:.055},0)
 }
 function hideMenu(instant=false){
  menuAnim?.kill()
- const done=()=>{menu.close();gsap.set([menu,...menuLinks,$('.album')],{clearProps:'transform,opacity'})}
+ const done=()=>{menu.close();gsap.set([menu,...menuLinks],{clearProps:'transform,opacity'})}
  if(instant||motion.matches){done();return}
- menuAnim=gsap.to(menu,{yPercent:-101,duration:.35,ease:'power3.inOut',onComplete:done})
+ menuAnim=gsap.to(menu,{opacity:0,duration:.24,ease:'power3.inOut',onComplete:done})
 }
 menu.oncancel=e=>{e.preventDefault();hideMenu()}
 menu.onclick=e=>{
@@ -138,7 +133,7 @@ menu.onclick=e=>{
  }else if(link.protocol==='mailto:')hideMenu(true)
 }
 if(matchMedia('(hover:hover) and (pointer:fine)').matches){
- for(const el of document.querySelectorAll('.baseline a b,#mode,#copy,.reel-tools button')){
+ for(const el of document.querySelectorAll('.baseline a b,#mode,.reel-tools button')){
   const zone=el.closest('a')||el
   zone.addEventListener('pointermove',e=>{
    if(motion.matches)return
@@ -164,7 +159,7 @@ function coverNode(){
 }
 function moveCover(reverse){
  const source=coverNode()
- const target=detail.querySelector('.folio-opening .folio-cover,.client-lead img,.lead img')
+ const target=detail.querySelector('.client-lead img,.lead img')
  if(!source||!target||!aperture(source)||!aperture(target)||origin.hash!==location.hash&&!reverse)return
  if(reverse&&origin.hash!=='#work/'+project.dataset.id)return
  const start=source.getBoundingClientRect(),end=target.getBoundingClientRect()
@@ -381,25 +376,26 @@ function show(p){
     <div>
     <h2>${p.name}</h2><p>${p.sector}</p>${action}</div>
     <figure><button class="enlarge" aria-label="Enlarge ${p.name} image"><img src="${p.cover}" alt="${p.name} — ${caption}"></button>
-    <figcaption>${caption}</figcaption></figure>
+    </figure>
    </div>
    <div class="endnote"><a href="${path(next)}"><small>Next project</small>${next.name} →</a></div>
   </div>`
  }else if(p.id!=='kke'){
-  detail.innerHTML=exhibit(p,next,media)
+  const tools={reel:'After Effects',photo:'Photoshop',ps:'After Effects',mulut:'Procreate · Illustrator',type:'Photoshop · Illustrator',style:'Illustrator · After Effects',surreal:'Photoshop',mwc:'After Effects'}
+  detail.innerHTML=exhibit(p,next,media,tools[p.id])
   activateExhibit(detail,project,motion)
+  mountPresentation(detail,p,media,tools[p.id],p.sections[0])
  }else detail.innerHTML='<div class="meta">'+p.kind+'</div><h2>'+p.name+'</h2><div class="lead">'+image(p.id==='kke'?'case1b8':p.id,p.name+' cover')+'<div><small>'+p.role+'</small><h3 style="margin-top:.45em">'+p.headline+'</h3><p>'+p.intro+'</p>'+
  (p.id==='kke'?'<a class="link" href="https://kkecleaningservice.com/" target="_blank" rel="noopener">Visit website<svg aria-hidden="true" class="mark-link" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 21 20 4M4.5 4H20v15.5"/></svg></a>':'')+
  '<a class="link external" href="https://www.behance.net/gallery/'+p.url+'" target="_blank" rel="noopener">Behance<svg aria-hidden="true" class="mark-link" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 21 20 4M4.5 4H20v15.5"/></svg></a></div></div>'+
  p.sections.map(([name,copy,keys])=>'<div class="note"><h3>'+name+'</h3><p>'+copy+'</p></div><div class="frames">'+keys.map((key,j)=>'<button class="enlarge" aria-label="Enlarge '+name+' image '+(j+1)+'">'+image(key,p.name+' · '+name+' — '+(j+1))+'</button>').join('')+'</div>').join('')+
  '<a class="nextcase" href="'+path(next)+'"><small>Next project</small>'+next.name+'<svg aria-hidden="true" class="mark-link" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 21 20 4M4.5 4H20v15.5"/></svg></a>'
  if(p.id==='kke')attachComparison()
- if(!p.cover && p.id!=='kke'){const tools={reel:'After Effects',photo:'Photoshop',ps:'After Effects',mulut:'Procreate · Illustrator',type:'Photoshop · Illustrator',style:'Illustrator · After Effects',surreal:'Photoshop',mwc:'After Effects'};const notes={reel:['Editing direction','The reel moves from a branded title into advertising, product imagery and screen-based work. Watching the sequence as a whole demonstrates how visual hierarchy carries between cuts.'],photo:['Visual direction','The neutral backdrop lets the television, radio and dark clothing create a compact visual palette. The three finished photographs explore angle, framing and eye contact rather than retelling a single pose.'],ps:['Motion structure','The chapter markers let viewers compare console generations without scrubbing the entire film. Repeated circular disc forms and controller symbols give the sequence continuity as each era changes.'],mulut:['Reading experience','The cover establishes the forest setting, while paired spreads preserve the rhythm of a bound book. The illustrated phone theme extends that world beyond the printed story.'],type:['Layout system','Ten posters explore distinct visual responses to sound, networks and hardware. Repeated square formats keep the collection cohesive while different type treatments give each message its own character.'],style:['Storyboard structure','The nine stills establish a nighttime drive, introduce a battery problem, and resolve it at a charging station. The frame selector shows how colour and composition guide the viewer from scene to scene.'],surreal:['Image construction','The triptych establishes a visual language of impossible landscapes. The pencil sketch and source materials show the difference between the initial composition and the finished photographic composite.'],mwc:['Format and rhythm','The portrait format places words in a tall visual field, so scale changes and stacked type can generate motion without requiring a complex background. The still strip makes the changing layouts easier to compare.']};mountPresentation(detail,p,media,tools[p.id],notes[p.id]);const block=document.createElement('section');block.className='case-notes';block.innerHTML='<small>'+p.kind+' · Assignment</small><h3>'+p.headline+'</h3><div class="case-process">'+[...p.sections,notes[p.id]].map(([name,copy])=>'<div><h4>'+name+'</h4><p>'+copy+'</p></div>').join('')+'</div>'+(tools[p.id]?'<p class="software-label"><strong>Software</strong> '+tools[p.id]+'</p>':'');detail.querySelector('.endnote')?.before(block)}
  if(!project.open)project.showModal()
  progress.style.transform='scaleX(0)'
  project.scrollTop=0
  openTransition(switching)
- $('#project .close').focus({preventScroll:true})
+ detail.setAttribute('tabindex','-1');detail.focus({preventScroll:true})
 }
 function route(){
  if(viewer.open)viewer.close()
@@ -431,13 +427,6 @@ document.addEventListener('click',e=>{
 project.oncancel=e=>{e.preventDefault();closeCase()}
 $('#project .close').onclick=closeCase
 addEventListener('hashchange',route)
-$('#copy').onclick=async e=>{
- const el=e.currentTarget,email=$('.email a')
- try{await navigator.clipboard.writeText(email.textContent);el.textContent='Copied!'}
- catch{const range=document.createRange();range.selectNodeContents(email);const selection=getSelection();selection.removeAllRanges();selection.addRange(range);el.textContent='Select & copy'}
- setTimeout(()=>el.textContent='Copy',2300)
-}
-
 $('#device').onclick=e=>{
  const phone=$('.mini').classList.toggle('phone')
  e.currentTarget.textContent=phone?'Try desktop view':'Try mobile view'
@@ -447,10 +436,10 @@ $('#device').onclick=e=>{
 // Keep the original comparison available at the booth without submitting a real enquiry.
 function attachComparison(){
  $('.lead').insertAdjacentHTML('afterend',
- '<section class="demo"><small>01 / Try the interaction</small><h3>Slide to compare.</h3><div class="wipe">'+
+ '<section class="demo"><div class="wipe">'+
  image('after','Illustration of a clean reception area')+image('before','Illustration of the same room after renovation')+
  '<span>Before</span><span>After</span><b aria-hidden="true"><svg aria-hidden="true" class="mark-spin" width="24" height="14" viewBox="0 0 32 16" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M2 8h28M8 2 2 8l6 6m16-12 6 6-6 6"/></svg></b><input type="range" value="50" min="0" max="100" aria-label="Compare the before and after illustrations"></div>'+
- '<div class="caption">Post-renovation cleaning visualisation · Drag the divider or use the arrow keys.</div></section>')
+ '</section>')
  const slider=$('.wipe input')
  slider.oninput=()=>slider.parentElement.style.setProperty('--pos',slider.value+'%')
  detail.querySelector('.nextcase').insertAdjacentHTML('beforebegin','<div class="bot"><img src="'+media('kbot')+'" alt="K-Bot"><p>Meet K-Bot. On the live site, this little face marks the WhatsApp shortcut for visitors who prefer to chat.</p></div>')
@@ -503,7 +492,7 @@ function story(){
  const projectBoard=offset(board),portrait=offset(photo)
  const remaining=$('footer').getBoundingClientRect().bottom-h
  if(motion.matches){
-  for(const el of [...pieces,board,photo,$('.character'),$('.peek')])el.style.removeProperty('translate')
+  for(const el of [...pieces,board,photo,$('.character')])el.style.removeProperty('translate')
   home.style.removeProperty('--exit');$('#work').style.borderRadius=''
   rail.spread=0;paintDeck();return
  }
@@ -538,7 +527,7 @@ function enterHome(){
  }
  fit()
  gsap.fromTo(letters,{opacity:0,yPercent:80,rotateX:-74},{opacity:1,yPercent:0,rotateX:0,duration:1,stagger:.045,ease:'expo.out',clearProps:'opacity,transform'})
- gsap.from('header > *,.intro,.baseline a',{opacity:0,y:18,duration:.85,stagger:.048,ease:'power3.out',clearProps:'transform,opacity'})
+ gsap.from('.intro,.baseline a',{opacity:0,y:18,duration:.85,stagger:.048,ease:'power3.out',clearProps:'transform,opacity'})
  gsap.from('.annotation',{opacity:0,delay:.88,duration:.48,clearProps:'opacity'})
  const arrow=$('.annotation > svg path')
  const length=arrow.getTotalLength()
@@ -554,8 +543,8 @@ if('IntersectionObserver' in window){
  document.querySelectorAll('.workhead h2,.highlight h2,.maintenance h2,#about h2,footer h2,.highlight p,.maintenance p,#about details').forEach(el=>arrival.observe(el))
 }
 // Small pointer responses use individual transforms to keep focus and tap geometry intact.
-for(const el of document.querySelectorAll('#prev,#next,.baseline b,.brand img,.link,.social a,.close')){
- const parent=el.matches('.baseline b,.brand img')?el.parentElement:el
+for(const el of document.querySelectorAll('#prev,#next,.baseline b,.link,.social a,.close')){
+ const parent=el.matches('.baseline b')?el.parentElement:el
  const state={x:0,y:0}
  const update=()=>el.style.translate=state.x+'px '+state.y+'px'
  parent.addEventListener('pointermove',e=>{
@@ -593,27 +582,6 @@ for(const summary of document.querySelectorAll('#about summary')){
  }
 }
 if(page==='work'){gallery.hidden=true;index.hidden=false;$('#mode').innerHTML='<span class="gridicon">◫</span> View gallery'}
-const loop38=$('.scene38 video')
-if(loop38){
- let visible=false
- function playScene(){
-  if(!visible||motion.matches||document.hidden||document.querySelector('dialog[open]')){
-   loop38.pause()
-   if(motion.matches)loop38.classList.remove('playing')
-   return
-  }
-  if(!loop38.src)loop38.src=loop38.dataset.loop
-  loop38.muted=true
-  loop38.play().catch(()=>loop38.classList.remove('playing'))
- }
- loop38.onplaying=()=>loop38.classList.add('playing')
- loop38.onerror=()=>loop38.classList.remove('playing')
- new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;playScene()},{rootMargin:'80px'}).observe(loop38)
- document.addEventListener('visibilitychange',playScene)
- motion.addEventListener('change',playScene)
- const observer=new MutationObserver(playScene)
- document.querySelectorAll('dialog').forEach(d=>observer.observe(d,{attributeFilter:['open']}))
-}
 const modelReady=import('./kern.js').then(({mountKern})=>{
   if(page==='home')mountKern($('#runner'),$('.course'),motion,'run')
   if(page==='work')mountKern($('#artist'),$('.folio-art'),motion,'artist')
@@ -711,12 +679,12 @@ if(page==='home'){
   runner.style.top=p.y/11+'%'
   if(last!==at)runner.style.transform='translate(-50%,-78%) scaleX('+((next.x-p.x)*(at-last)>0?1:-1)+')'
   runner.dataset.distance=String(at)
-  const handoff=clamp01((progress-.93)/.07)
-  runner.style.opacity=1-clamp01(handoff*2.2)
-  const peek=clamp01((handoff-.22)/.78)
+  const handoff=clamp01((progress-.87)/.09)
+  runner.style.opacity=1-clamp01(handoff*2.8)
+  const peek=clamp01((handoff-.36)/.64)
   const perch=$('.perch')
-  perch.style.transform='translate(-50%,'+(10+(1-peek)*55)+'%)'
-  perch.style.opacity=peek
+  perch.style.transform='translate(-50%,'+(10+(1-peek)*90)+'%)'
+  perch.style.clipPath=peek===1?'none':'inset(0 0 '+(100-peek*100)+'% 0)'
   perch.style.visibility=peek?'visible':'hidden'
   last=at
  }

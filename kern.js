@@ -185,6 +185,25 @@ export function mountKern(button,home,motion,role=''){
  }
  function act(){
   const run=role==='run',m=button.dataset.mood,angry=m==='mad',t=motion.matches?0:time
+  if(role==='hill'){
+   const awake=Number(button.dataset.awake||0),sleep=1-awake
+   const breath=Math.sin(t*2.2)
+   rig.scale.setScalar(1)
+   rig.position.set(0,-.06+.022*breath-.19*sleep,0)
+   rig.rotation.set(.055+.32*sleep,-.08+.14*Math.sin(t*.93)*awake,.035*Math.cos(t*1.3)-.16*sleep)
+   for(const {eye,iris,dir} of eyes){
+    eye.scale.y=.055+.945*awake*blink.value
+    iris.rotation.set(-.13+.09*Math.cos(t*1.7),-.1*dir+.23*Math.sin(t*.98),0)
+   }
+   for(const [i,arm] of arms.entries()){
+    const d=i?1:-1
+    arm.position.set(d*(1.365-.23*sleep),-.122-.63*sleep,.17+.75*sleep)
+    arm.rotation.order='ZXY'
+    arm.rotation.set(.36+sleep*1.58,0,-d*(i?2.37-.19*breath:.78+.31*Math.sin(5*t)+1.73*sleep))
+    legs[i].rotation.set(-.15-1.05*sleep,d*.17,d*.14)
+   }
+   return
+  }
   if(role==='artist'){
    rig.scale.setScalar(1.18)
    rig.position.set(0,-.46+.1*Math.sin(3*t),0)

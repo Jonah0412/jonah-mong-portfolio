@@ -6,7 +6,7 @@ const specs={
  reel:['#151516','#f8ed47','20 AUG 2026',['+showreel-still'],[['The cut',['@showreel-a']],['Product and screen',['@showreel-b']]]],
  photo:['#f2eee6','#222220','28 APR 2026',['@photo-b'],[['From above',['@photo-b']],['Studio portraits',['+photo-a','@photo-c']]]],
  ps:['#031339','#98ceff','19 SEP 2026',['+console'],[['Five generations',['+console']],['Colour development',['artf4030']],['Transition studies',['+654f1','+885d8'],['art395bf']]]],
- mulut:['#153c30','#ffdd91','23 SEP 2025',['+p1'],[['The jacket',['+p1']],['Six spreads',...books],['Phone theme',['art64a5b','+1e905']]]],
+ mulut:['#153c30','#ffdd91','23 SEP 2025',['+p1'],[['The jacket',['+p1'],['~book22.jpg','~book23.jpg'],['~book25.jpg','~book27.jpg'],['~book30.jpg','~book32.jpg']],['Six spreads',...books],['Page layouts',['art3b6a9','~1fef4.webp']],['Phone theme',['art64a5b','+1e905'],['~4970f.webp','~4cc2a.webp']]]],
  type:['#151515','#aeff47','18 MAY 2025',['+type-02','+type-08'],[['Turn it up',['+type-10','+type-07','+type-08']],['Online',['+type-05','+type-02','+type-09']],['Hardware',['+type-04','+type-06'],['+type-03','+type-01']]]],
  style:['#261247','#ffd557','12 JUL 2026',['+shell2'],[['Leaving the city',seq.slice(0,1),seq.slice(1,3)],['Low battery',seq.slice(3,5),seq.slice(5,6)],['Recharge',seq.slice(6,8),seq.slice(8)],['Development boards',['art0aa6d'],['art3184f']]]],
  surreal:['#cdeaff','#193a49','16 JUL 2025',['+dream1','+dream2','+dream3'],[['Floating islands',['+dream1']],['The traveller and eclipse',['+dream2','+dream3']],['Sketch and sources',['art9c0e5'],['art9dfb8']]]],
@@ -40,8 +40,6 @@ export function mountPresentation(detail,p,media,software,notes){
  const [bg,ink,date,,chapters]=specs[p.id]
  const face=['mulut','photo','surreal'].includes(p.id)?'Georgia':'Arial'
  const first=detail.querySelector('.feature')
- first.insertAdjacentHTML('afterbegin',`<div class="folio-opening" style="background:${bg};color:${ink}">${coverDesign(p,media)}<div><small>${date} &nbsp; / &nbsp; ${p.kind}</small><h3>${p.name}</h3><p>${p.role}</p><p>${software}</p><a href="#start">Explore project ↓</a></div></div>`)
- first.querySelector('.folio-opening a').onclick=e=>{e.preventDefault();first.querySelector('.folio-opening').nextElementSibling.scrollIntoView({block:'start'})}
  if(!new URLSearchParams(location.search).has('studio'))return
  const panel=document.createElement('div')
  panel.className='exports'
@@ -71,7 +69,7 @@ export function mountPresentation(detail,p,media,software,notes){
     y+=116;body+=label(p.name,65,y,88,face);y+=78;lines(p.intro);y+=25;lines(p.role+'  /  '+software)
     for(const [j,[title,...rows]] of chapters.entries()){
      y+=135;body+=label('0'+(j+1)+'    /    '+title,65,y,67,face);y+=65
-     if(j===Math.min(1,chapters.length-1))lines(p.sections[0][1])
+
      for(const row of rows){
       const gap=p.id==='mulut'?0:p.id==='photo'?52:p.id==='type'?10:20,w=(1260-gap*(row.length-1))/row.length
       const h=Math.min(row.length===1&&p.id==='mulut'?1050:1890,Math.max(...row.map(k=>lookup[k].ratio*w)))
