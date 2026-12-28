@@ -1,0 +1,31 @@
+# Jonah Mong — design research, 28 December
+
+[Editable boards](https://www.figma.com/design/Ku1uC1uAF1B72Nj412JPur?node-id=9-2) · [Responsive studies](https://www.figma.com/design/Ku1uC1uAF1B72Nj412JPur?node-id=10-2) · [Final compositions](https://www.figma.com/design/Ku1uC1uAF1B72Nj412JPur?node-id=11-2)
+
+## Live study
+
+All desktop checks below used the in-app browser at 1280 × 720 CSS pixels. The mobile check used a 390 × 844 viewport. An attempted scroll with no measured document movement is recorded separately from a completed scroll.
+
+| Source and status | Action and observation | Decision for Jonah | Leave behind |
+|---|---|---|---|
+| [Portfolio v41](https://jonah0412.github.io/jonah-mong-portfolio/) · baseline | Opened all four URLs and expanded Menu. Home placed a five-link discipline list before projects. The ending used the same offline switch. | Preserve the textured lettering, move KKE up and restore the four different closing scenes. | Repeated service navigation and the shared hill. |
+| [Gionatan Nese](https://www.gionatannese.com/) · [CSSDA Website of the Day, 17 September 2026](https://www.cssdesignawards.com/sites/gionatan-nese-26/50086/) | Clicked Projects. The route introduced the designer and paired each title with its discipline. Scroll input left document Y at zero. | Keep real project titles, a direct route and a compact index. | Numbered navigation and a custom scroll model. |
+| [Huy Phan](https://huyml.co/) · [award lead](https://www.awwwards.com/sites/huy-phan-vol-2) | The live page opened this time. Inspected work links, contact and the off sound state. Sent scroll input but Y stayed zero. The award entry was inaccessible during this check. | Make sound an explicit choice independent of navigation. | Dense recognition and date text. No claim of verifying the animation. |
+| [Two26](https://two26.studio/work) · studio reference | Clicked Work and inspected the change from conversational headline to project introduction. Scroll input did not move document Y at that point. | Use a short personal line with a direct project jump. | Studio plural, secondary jokes and their exact sequence. |
+| [Footer.design](https://www.footer.design/) · curated library | Scrolled 720 px and inspected the visible typography and illustration categories. | Pair an expressive farewell with an independent readable email row. | Generic product and legal columns. |
+| [Navbar Gallery](https://www.navbar.gallery/mobile-navigation) · curated library | Clicked Mobile in primary navigation and changed to the phone viewport. Primary and footer links were separate. | Give navigation a clear name, active page and reachable Close control on small screens. | Sponsorship and nested discovery links. |
+| [Linear](https://linear.app/) · software product | Scrolled a viewport. Docs and product actions stayed discoverable. | Keep direct controls available while scrolling and use short native page transitions. | Product signup funnel. |
+| [Apple Store](https://www.apple.com/shop) · retail | Inspected global category links. Scroll input left document Y at zero. | Use named destinations to enter different kinds of work. | Retail merchandising and shopping controls. |
+| [It’s Nice That](https://www.itsnicethat.com/) · editorial | Inspected project and opinion links, scrolled a viewport. Consent controls obscured part of the result. | Separate the project archive from the personal introduction. | No borrowing of the obscured gallery or its art direction. |
+
+## Other evidence and limits
+
+- [Yogi Suria — One Thread](https://www.awwwards.com/sites/yogi-suria-one-thread) lists Site of the Day on 14 December 2026. [twks](https://octoplus.solutions/en/projects/twks) is the developer’s account of its awards. These were reading references only. The [Léo Parpeix entry](https://www.awwwards.com/sites/leo-parpeix-portfolio-2026) was inaccessible and [The FWA](https://legacy.thefwa.com/cases/leo-parpeix-portfolio-2026-p3) returned no readable record. Neither was used as tested interaction evidence.
+- Discovery sources included [Httpster](https://httpster.net/), [One Page Love](https://onepagelove.com/), [Lapa Ninja](https://www.lapa.ninja/), [Siteinspire](https://www.siteinspire.com/), [MotionSites](https://motionsites.ai/templates/portfolio), [Panda](https://usepanda.com/), [GetLayers](https://www.getlayers.ai/) and [Superdesign](https://www.superdesign.dev/). No award attribution or live interaction claim. Godly was unavailable. Design Showreel, Layers and motion sites.org were too ambiguous to credit. [Eternity UI](https://eternity-ui.pages.dev/components) is a possible match for UI Eternity only.
+- [Component Gallery](https://component.gallery/components/navigation/), [Fluent 2](https://fluent2.microsoft.design/), [Mobbin](https://mobbin.com/) and [21st](https://21st.dev/) informed the component review list. No components installed. The actual controls are native buttons, links, dialogs, details and labelled fields.
+- Compared [GSAP](https://gsap.com/docs/v3/), [Anime.js](https://animejs.com/documentation/) and [native view transitions](https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API). Keep existing GSAP for the letter motion. A CSS tile plane and native transition avoid a second animation engine. The 3D character remains in its original renderer.
+- [Taste Skill](https://github.com/Leonxlnx/taste-skill) and [Design Slop](https://github.com/wpgaurav/design-slop) both showed MIT licences. Read as critique, with no code installation. Removed promotional counters and repeated headers. Kept functional labels for controls, disciplines and the client artwork provenance.
+
+## Material and type
+
+Use the four shared colours from [Jonah’s palette](https://colorhunt.co/palette/0107360d1c4222396ffcf1d0). Original prints, scenes and projects keep their own colours. In the Figma trials, heavy Inter carried the first phrase while Instrument Serif brought a lighter finish to short headings. The web version keeps longer paragraphs in Inter and reserves the nine individually masked textured letters for Jonah’s name. A walk across a checker edge carries the eye from that name to the first project. On narrow screens the projects stack. No scroll stop is required to enter them.
