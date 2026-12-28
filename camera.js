@@ -33,46 +33,6 @@ export function setupCamera(){
   for(let i=0;i<data.length;i++)data[i]=(px[4*i]*77+px[4*i+1]*150+px[4*i+2]*29)>>8
   return {data,w,h,rgba:keepColor?px:null}
  }
- const proof=$('#proof'),piecesList=$('.pieces42')
- if(proof){
-  proof.querySelector('button').onclick=()=>proof.close()
-  function inspect(src,title){
-   const img=new Image(),cap=document.createElement('figcaption')
-   img.src=src;img.alt=title;cap.textContent=title
-   proof.querySelector('figure').replaceChildren(img,cap);if(!proof.open)proof.showModal()
-  }
-  let crops
-  titles.forEach((title,i)=>{
-   const b=document.createElement('button')
-   b.innerHTML=`<img src="${print(i)}" alt="">${i<2?'Postcard '+['front','back'][i]:title}`
-   $('.prints42').append(b)
-   b.onclick=async()=>{
-    inspect(print(i),title)
-    piecesList.replaceChildren()
-    if(i<2)return
-    try{
-     crops??=Promise.all(titles.map(async(_,j)=>{
-      const im=new Image();im.src=print(j);await im.decode()
-      return capture(im,im.naturalWidth,im.naturalHeight,true)
-     })).then(cutStickers)
-     const list=(await crops).filter(p=>p.sheet===i)
-     const row=document.createElement('div');row.className='pieces42'
-     for(const part of list){
-      const c=document.createElement('canvas');c.width=c.height=part.w
-      c.getContext('2d').putImageData(new ImageData(part.rgba,part.w,part.h),0,0)
-      const src=c.toDataURL(),item=document.createElement('button')
-      item.innerHTML=`<img src="${src}" alt="">${part.name}`
-      item.onclick=()=>{inspect(src,part.name);proof.querySelector('figure').append(row)}
-      row.append(item)
-     }
-     proof.querySelector('figure').append(row)
-     for(const child of row.children){
-      const clone=child.cloneNode(true);clone.onclick=child.onclick;piecesList.append(clone)
-     }
-    }catch{crops=null}
-   }
-  })
- }
  async function prepare(){
   const refs=await Promise.all(titles.map(async(_,i)=>{
    const im=new Image();im.src=print(i);await im.decode()
