@@ -149,7 +149,7 @@ export function makeTracker(images){
   }
   return {width,height,cy,samples:new Float32Array(samples),bounds:[]}
  })
- return (frame,previous=null)=>{
+ return (frame,previous=[],discover=true)=>{
   const {w,h,data}=frame
   function fit(id,m,prior,quick=false){
    const {width,height,samples}=targets[id]
@@ -186,16 +186,19 @@ export function makeTracker(images){
    if(best<(prior ? .73:(id<2 ? .59:.66))||sx/sy<.68||sx/sy>1.48||a*d-b*c<.86*sx*sy||sx<76||sy<76)return null
    return {id,m,width,height,confidence:best}
   }
-  if(previous?.m){
-   const tracked=fit(previous.id,previous.m.slice(),true)
-   if(tracked)return {...tracked,n:previous.n,x:tracked.m[0],y:tracked.m[1],h:Math.hypot(tracked.m[2],tracked.m[3]),a:Math.atan2(tracked.m[3],tracked.m[2])}
+  const matches=[]
+  for(const old of previous){
+   const tracked=fit(old.id,old.m.slice(),true)
+   if(tracked)matches.push({...tracked,n:old.n})
   }
+  if(matches.length&&!discover)return matches
   const groups=images.map(()=>[])
-  for(const p of features(frame,218)){const m=match(p);if(m)groups[m.id].push(m)}
+  for(const p of features(frame,320)){const m=match(p);if(m)groups[m.id].push(m)}
   for(const hit of groups.map(solve).filter(Boolean).sort((a,b)=>b.n-a.n)){
+   if(matches.some(m=>m.id===hit.id))continue
    const a=hit.h*Math.cos(hit.a),b=hit.h*Math.sin(hit.a),dy=targets[hit.id].cy
    const panel=(hit.affine&&fit(hit.id,hit.affine,false))||fit(hit.id,[hit.x-b*dy,hit.y+a*dy,a,b,-b,a],false)
-   if(panel&&(hit.n>=5||panel.confidence>.79))return {...hit,...panel}
+   if(panel&&(hit.n>=5||panel.confidence>.79))matches.push({...panel,n:hit.n})
   }
   // Small icons (e.g. the egg and bowl) often have too few corners.
   // Locate a single isolated silhouette on plain paper or a table. Check
@@ -221,6 +224,7 @@ export function makeTracker(images){
    if(Math.max(dw,dh)<53||dw>w*.96||dh>h*.96||Math.min(dw,dh)<25)return null
    const cand=[]
    for(let id=2;id<targets.length;id++){
+    if(!images[id].alpha)continue
     if(images[id].w>80&&groups[id].length<2)continue
     const pts=targets[id].samples
     for(let a=0;a<36;a++){
@@ -254,6 +258,8 @@ export function makeTracker(images){
    }
    return best&&{...best,n:0}
   }
-  return isolated()
+  if(matches.length)return matches.filter(hit=>hit.id<5||!matches.some(sheet=>sheet.id===images[hit.id].sheet))
+  const single=isolated()
+  return single?[single]:[]
  }
 }

@@ -248,13 +248,16 @@ export function mountKern(button,home,motion,role=''){
   }
  }
  const tau=Math.PI*2
+ let quality=1,slow=0
  function size(){
   const bounds=button.getBoundingClientRect()
-  const dim=Math.min(1120,Math.round(bounds.width*1.52*Math.min(1.7,devicePixelRatio||1)))
+  const dim=Math.min(role==="run"?420:1050,Math.round(bounds.width*quality*1.42*Math.min(1.7,devicePixelRatio||1)))
   if(dim>0)renderer.setSize(dim,dim,false)
  }
  function loop(now){
   if(!running)return
+  if(now-prev>24)slow++;else slow=Math.max(0,slow-1)
+  if(slow>22&&quality>.65){quality*=.78;slow=0;size()}
   const dt=Math.min(.036,(now-prev)*.001||.016)
   prev=now;time+=dt
   const ease=1-Math.exp(-dt*8)

@@ -1,0 +1,128 @@
+#directory .spread42{background:var(--cream);color:var(--ink);grid-template-columns:45% 55%;align-items:center}
+#directory .contents{min-height:100svh;align-self:stretch}
+#directory nav[aria-label="Main pages"]{grid-template-columns:1fr}
+#directory .contents nav a:nth-child(n){font:600 clamp(34px,min(5.1vw,8vh),94px)/1 Inter,sans-serif;letter-spacing:-.06em;padding:.32em 0;display:flex;justify-content:space-between;align-items:center}
+#directory .contents nav a:after{content:'→';font-size:.58em}
+.menuArt{display:grid;place-items:center}
+.menuArt div{font:750 min(14vw,21vh)/.9 Inter,sans-serif;letter-spacing:-.09em}
+.pose46{display:block;aspect-ratio:1;background:url('/scenes/poses.png') 0 0/200% 200% no-repeat;transform-origin:50% 79%}
+.lean46{width:1.85em;margin:0 auto -.38em;position:relative;z-index:1}
+.story42 .book{width:90%;margin:auto;background-position:left bottom}
+.reach{display:flex;align-items:center;gap:6%;margin-top:32px}
+.reach video{width:min(46%,260px);aspect-ratio:1;object-fit:cover;transform:rotate(-3deg)}
+.reach nav{display:grid;gap:8px;font-size:clamp(15px,1.35vw,20px)}
+.reach a{padding:4px 0;text-decoration:underline;text-underline-offset:.2em}
+.shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.4%;margin:clamp(60px,8vw,112px) 0 14px}
+.shelf a{position:relative;isolation:isolate;display:flex;align-items:flex-end;height:clamp(96px,10vw,146px);padding:0 7% 5%;font-size:clamp(20px,2.1vw,33px);letter-spacing:-.045em;color:var(--cream);font-weight:600;line-height:1}
+.shelf a:before,.shelf a:after{content:'';position:absolute;inset:0;background:var(--ink);z-index:-1;border-radius:6px;clip-path:polygon(0 0,36% 0,43% 16%,100% 16%,100% 100%,0 100%);transition:transform .3s}
+.shelf a:before{background:var(--slate);transform:translateY(-9px)}
+.shelf a:nth-child(2):after{background:var(--slate)}
+.shelf a:nth-child(2):before{background:var(--navy)}
+.shelf img{position:absolute;right:6%;bottom:68%;z-index:-1;width:46%;aspect-ratio:1.7;object-fit:cover;transform:rotate(6deg);transition:transform .4s}
+.shelf a:nth-child(2) img{transform:rotate(-5deg)}
+.shelf a span{width:100%;display:flex;align-items:center;justify-content:space-between}
+.shelf span:after{content:'↓';font-weight:400}
+.shelf a:is(:hover,:focus-visible) img{transform:translateY(-30%) rotate(-2deg)}
+.shelf a:focus-visible{outline-color:var(--ink)}
+.seriesJump{display:block;width:fit-content;margin-left:auto;padding:10px 0}
+@media(max-width:680px) and (orientation:portrait){
+ #directory .spread42{grid-template-columns:1fr;align-content:center}
+ #directory .contents{min-height:0}
+ .menuArt div{font-size:min(21vw,10svh)}
+ .shelf{gap:6px;margin-top:51px}
+ .shelf a{height:96px;font-size:clamp(14px,4vw,20px);padding:9px}
+ .shelf img{width:64%;bottom:82%}
+ .shelf span:after{display:none}
+}
+@media(max-height:490px){#directory .contents{gap:10px;min-height:0}#directory .contents nav a:nth-child(n){font-size:26px}.extra42{font-size:13px}}
+@media(prefers-reduced-motion:no-preference){
+ .lean46{animation:peek46 4.2s ease-in-out infinite}
+ .book{animation:read46 5s ease-in-out infinite}
+ @keyframes peek46{0%,75%,100%{transform:translateY(0)}34%{transform:translateY(-4%) rotate(-5deg)}54%{transform:rotate(3deg)}}
+ @keyframes read46{0%,100%{transform:rotate(-2deg)}50%{transform:translateY(-3%) rotate(3deg)}}
+}
+@media(prefers-reduced-motion:reduce){.shelf img{transition:none}}
+.story42 figure{width:90%;min-width:0}
+
+.pose46:not(.inFrame){animation-play-state:paused}
+body[data-page] footer.closing{padding:0 0 max(1vw,env(safe-area-inset-bottom));background:var(--cream);color:var(--ink)}
+.horizon{
+ --sky:clamp(42px,6vw,150px);
+ position:relative;isolation:isolate;color:var(--cream);overflow:hidden;margin-bottom:-1px;
+ padding-top:var(--sky);
+ background:radial-gradient(ellipse 106% 99% at 50% 100%,
+  var(--ink) 24%,var(--navy) 54%,var(--slate) 71%,
+  color-mix(in srgb,var(--slate) 48%,var(--cream)) 86%,var(--cream) 100%);
+}
+.horizon:before{content:'';position:absolute;inset:var(--sky) 0 -2px;background:url('/scenes/paper-edge.svg') center / 100% 100% no-repeat;transform-origin:50% 100%}
+.inkKern{display:block;position:relative;margin:auto;height:auto;width:41.666667%}
+.sleep{display:none}
+body[data-page=about] .sleep{display:block}
+body[data-page=about] .pupils{display:none}
+.goodbye{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:20px;width:96%;margin:0 auto;padding:1vw 0 3vw;font-size:clamp(16px,1.48vw,32px);line-height:1.32}
+.goodbye strong{display:block;font:750 1.3em/1.1 Inter,sans-serif;letter-spacing:-.045em;margin:0 0 .45em}
+.goodbye>nav{display:grid;justify-items:start}
+.goodbye>nav a{display:flex;align-items:center;min-height:max(38px,1.9em)}
+.parting{text-align:center}
+.parting p{margin:0 auto .85em;font-size:inherit}
+.goodbye .parting a,.goodbye .elsewhere nav a{background:var(--ink);color:var(--cream);font-weight:700;display:inline-grid;place-items:center;border-radius:4em;transition:transform .25s}
+.goodbye .parting a{padding:1em 1.65em}
+.elsewhere{text-align:right}
+.elsewhere nav{display:flex;gap:.65em;justify-content:flex-end}
+.elsewhere nav a{width:max(40px,2.1em);aspect-ratio:1;letter-spacing:-.04em}
+.elsewhere nav svg{width:54%}
+.elsewhere .sign42{display:block;border:0;padding:0;margin:.8em 0 .25em;font-weight:700;font-size:.92em}
+.elsewhere .sign42 a{width:fit-content;display:flex;margin-left:auto;font-weight:500}
+.letterbox{font-size:.84em;display:grid;justify-items:end;overflow-wrap:anywhere}
+.letterbox button.copy42{font-size:inherit;text-decoration:underline;text-underline-offset:4px}
+.closing a.endmark{display:block;width:97%;margin:auto;background:none}
+.endmark svg{width:100%;display:block;overflow:visible}
+@media(prefers-reduced-motion:no-preference){
+ body[data-page=work] .horizon.inFrame:before{animation:leafTurn 4s ease-in-out infinite alternate}
+ .horizon.inFrame .headTilt{animation:peekInk 6s ease-in-out infinite;transform-origin:250px 295px}
+ .horizon.inFrame .eyes{animation:blinkInk 4.5s linear infinite;transform-origin:250px 239px}
+ .horizon.inFrame .pupils{animation:watchInk 6s ease-in-out infinite}
+ .horizon.inFrame .accent{animation:notice 6s ease-out infinite;transform-box:fill-box;transform-origin:center}
+ body[data-page=about] .horizon .eyes{animation:none}
+ body[data-page=about] .horizon .accent{animation:notice 3s ease-in-out infinite alternate}
+ .goodbye .parting a:hover,.elsewhere nav a:hover{transform:translateY(-4px)}
+ .endmark path{transition:transform .4s;transform-origin:center;transform-box:fill-box}
+ .endmark path:hover{transform:translateY(-10px) rotate(-6deg)}
+ @keyframes notice{0%,29%,68%,100%{opacity:0;transform:scale(.65)}34%,60%{opacity:1;transform:scale(1)}}
+ @keyframes blinkInk{0%,59%,64%,100%{transform:none}61%{transform:scaleY(.08)}}
+ @keyframes watchInk{0%,25%,73%,100%{transform:none}35%,48%{transform:translateX(13px)}55%,67%{transform:translateX(-13px)}}
+ @keyframes peekInk{0%,100%{transform:translateY(16px)}30%,48%{transform:rotate(2deg)}60%,78%{transform:rotate(-2deg)}}
+ @keyframes leafTurn{to{transform:scaleY(1.055)}}
+}
+@media(max-width:760px){
+ .horizon{--sky:9vw}
+ .inkKern{width:66.445%}
+ .horizon:before{inset:var(--sky) -3% -2px}
+ .goodbye{grid-template-columns:1fr 1fr;width:90%;gap:24px 6px;padding:12px 0 24px}
+ .parting{grid-column:1/-1;grid-row:1}
+ .parting strong{font-size:27px}
+ .goodbye>nav a{min-height:44px}
+ .elsewhere nav{gap:6px;flex-wrap:wrap}
+ .elsewhere nav a{width:40px}
+ .letterbox{font-size:14px}
+}
+@media(max-width:450px){.goodbye{grid-template-columns:1fr 2fr}.elsewhere{min-width:0}.elsewhere nav{display:grid;grid-template-columns:repeat(4,40px)}}
+@media(max-width:355px){.elsewhere nav{grid-template-columns:repeat(2,42px)}.letterbox{font-size:13px}}
+.horizon:after{content:'';position:absolute;inset:auto 0 0;height:3%;background:var(--cream)}
+.goodbye{position:relative;background:var(--cream)}
+body[data-page=work] #kartun{overflow-x:clip}
+
+body[data-page=home] .horizon:before{background-image:url('/scenes/city-edge.svg')}
+body[data-page=about] .horizon:before{background-image:url('/scenes/dream-edge.svg')}
+@media(prefers-reduced-motion:no-preference){
+ .horizon.inFrame .pad{transform-origin:250px 275px;animation:playPad 3.5s ease-in-out infinite}
+ .horizon.inFrame .heartBeat{transform-origin:52px 112px;animation:gameBeat 2s ease-in-out infinite}
+ .horizon.inFrame .steam{animation:coffee 2.6s ease-out infinite}
+ body[data-page=work] .horizon.inFrame .headTilt{animation:typing 4s ease-in-out infinite}
+ body[data-page=about] .horizon.inFrame .headTilt{animation:doze 4.8s ease-in-out infinite}
+ @keyframes playPad{0%,65%,100%{transform:none}18%,43%{transform:rotate(-4deg)}32%,54%{transform:rotate(4deg) translateY(-5px)}}
+ @keyframes gameBeat{0%,40%,100%{transform:scale(1)}12%,29%{transform:scale(1.16)}20%{transform:scale(.96)}}
+ @keyframes coffee{0%,100%{opacity:0}25%,60%{opacity:1}100%{transform:translate(7px,-33px)}}
+ @keyframes typing{0%,50%,100%{transform:none}20%,38%{transform:translateY(7px)}78%{transform:rotate(3deg)}}
+ @keyframes doze{50%{transform:translateY(7px) rotate(1.5deg)}}
+}

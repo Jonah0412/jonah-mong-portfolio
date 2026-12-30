@@ -1,6 +1,7 @@
 import {makeTracker} from './tracker.js'
 import {cutStickers} from './stickers.js'
-const scanHint='Fill the square with one sticker or postcard'
+import {expandMatches} from './sticker-tracking.js'
+const scanHint='Show stickers, a sheet or a postcard'
 const titles=['Wave hello','Squeeze','Mamak After Midnight','Wrong Stop','Main Sama-Sama']
 const labels=['Front','Back','Mamak','Train','Games']
 const hints=['Wave back','Squish','Serve supper','Catch the train','Play a round']
@@ -10,8 +11,9 @@ export function setupCamera(){
  const movie=i=>window.offlineArt?.['./prints/'+i+'.mp4']||'./prints/'+i+'.mp4'
  const reduced=matchMedia('(prefers-reduced-motion:reduce)')
  $('.fan').innerHTML=[2,4,3,1,0].map(i=>'<img loading="lazy" src="'+print(i)+'" alt="">').join('')
- let running=false,stream,request=0,cam='environment',detect=null,preparing,clock,last=0,selected=-1,locked=false,pose,miss=0,inPage=false,clips=[],wake
- let pieces=[],piece=-1
+ let running=false,stream,request=0,cam='environment',detect=null,preparing,clock,last=0,selected=-1,locked=false,pose=[],miss=0,inPage=false,clips=[],wake
+ let pieces=[],references=[],lastDiscovery=0
+ const layers=new Map()
  const choices=titles.map((title,i)=>{
   const b=document.createElement('button')
   b.innerHTML='<img src="'+print(i)+'" alt=""><span>'+labels[i]+'</span>'
@@ -33,13 +35,54 @@ export function setupCamera(){
   for(let i=0;i<data.length;i++)data[i]=(px[4*i]*77+px[4*i+1]*150+px[4*i+2]*29)>>8
   return {data,w,h,rgba:keepColor?px:null}
  }
+ const proof=$('#proof'),piecesList=$('.pieces42')
+ if(proof){
+  proof.querySelector('button').onclick=()=>proof.close()
+  function inspect(src,title){
+   const img=new Image(),cap=document.createElement('figcaption')
+   img.src=src;img.alt=title;cap.textContent=title
+   proof.querySelector('figure').replaceChildren(img,cap);if(!proof.open)proof.showModal()
+  }
+  let crops
+  titles.forEach((title,i)=>{
+   const b=document.createElement('button')
+   b.innerHTML=`<img src="${print(i)}" alt="">${i<2?'Postcard '+['front','back'][i]:title}`
+   $('.prints42').append(b)
+   b.onclick=async()=>{
+    inspect(print(i),title)
+    piecesList.replaceChildren()
+    if(i<2)return
+    try{
+     crops??=Promise.all(titles.map(async(_,j)=>{
+      const im=new Image();im.src=print(j);await im.decode()
+      return capture(im,im.naturalWidth,im.naturalHeight,true)
+     })).then(cutStickers)
+     const list=(await crops).filter(p=>p.sheet===i)
+     const row=document.createElement('div');row.className='pieces42'
+     for(const part of list){
+      const c=document.createElement('canvas');c.width=c.height=part.w
+      c.getContext('2d').putImageData(new ImageData(part.rgba,part.w,part.h),0,0)
+      const src=c.toDataURL(),item=document.createElement('button')
+      item.innerHTML=`<img src="${src}" alt="">${part.name}`
+      item.onclick=()=>{inspect(src,part.name);proof.querySelector('figure').append(row)}
+      row.append(item)
+     }
+     proof.querySelector('figure').append(row)
+     for(const child of row.children){
+      const clone=child.cloneNode(true);clone.onclick=child.onclick;piecesList.append(clone)
+     }
+    }catch{crops=null}
+   }
+  })
+ }
  async function prepare(){
   const refs=await Promise.all(titles.map(async(_,i)=>{
    const im=new Image();im.src=print(i);await im.decode()
    return capture(im,im.naturalWidth,im.naturalHeight,true)
   }))
   pieces=cutStickers(refs)
-  detect=makeTracker([...refs.slice(0,2),...pieces])
+  references=refs
+  detect=makeTracker([...refs,...pieces])
  }
  function clip(i){
   if(clips[i])return clips[i]
@@ -47,14 +90,14 @@ export function setupCamera(){
   el.muted=true;el.defaultMuted=true;el.playsInline=true;el.loop=true;el.preload='auto'
   el.setAttribute('playsinline','');el.setAttribute('muted','')
   el.src=movie(i);el.poster=print(i)
-  el.onplaying=()=>{if(selected!==i||piece>=0||!box.open)el.pause()}
-  el.onerror=()=>{if(selected===i&&piece<0)status.textContent='Clip unavailable · Tap to retry'}
+  el.onplaying=()=>{if(selected!==i||!box.open)el.pause()}
+  el.onerror=()=>{if(selected===i)status.textContent='Clip unavailable · Tap to retry'}
   clips[i]=el
   return el
  }
  function play(i){
   const el=clip(i)
-  el.play().catch(()=>{if(selected===i&&piece<0&&!el.error&&box.open)status.textContent='Tap the picture to play'})
+  el.play().catch(()=>{if(selected===i&&!el.error&&box.open)status.textContent='Tap the picture to play'})
  }
  // Lift the actual printed pixels so the small designs keep the detail of
  // the camera feed. The reference alpha removes the table around the print.
@@ -75,10 +118,9 @@ export function setupCamera(){
   ctx.drawImage(mask,0,0,size,size)
   return art
  }
- function display(i,id=-1,hit,w,h){
-  if(i===selected&&id===piece)return
-  if(selected>=0&&piece<0)clips[selected]?.pause()
-  piece=id
+ function display(i){
+  if(i===selected)return
+  if(selected>=0)clips[selected]?.pause()
   delete act.dataset.motion
   surface.classList.remove('lit');surface.replaceChildren()
   surface.getAnimations().forEach(a=>a.cancel())
@@ -88,14 +130,6 @@ export function setupCamera(){
   act.hidden=i<0;box.classList.toggle('found',i>=0)
   if(i<0){status.textContent=scanHint;return}
   act.setAttribute('aria-label',hints[i]);act.dataset.art=i
-  if(piece>=0){
-   const item=pieces[piece]
-   surface.append(lift(item,hit,w,h))
-   act.dataset.motion=item.motion
-   act.setAttribute('aria-label','Play '+item.name)
-   status.textContent=item.name+' · Tap to play'
-   return
-  }
   surface.replaceChildren(clip(i))
   status.textContent=titles[i]+'  ·  Tap to '+hints[i].toLowerCase()
   play(i)
@@ -114,12 +148,12 @@ export function setupCamera(){
   position(area.width*.5,(top+bottom)/2,h*ratio,h,0)
  }
  function preview(i){
-  locked=true;frame.hidden=true;box.classList.add('manual');flip.hidden=true
+  clearLayers();locked=true;frame.hidden=true;box.classList.add('manual');flip.hidden=true
   controls.hidden=false;panel.hidden=true;auto.textContent=running?'Scan':'Camera'
   display(i);manualSize();play(i)
  }
  function reset(){
-  locked=false;pose=null;miss=0
+  clearLayers();locked=false;pose=[];miss=0
   display(-1);box.classList.remove('manual')
   flip.hidden=!running;auto.textContent='Rescan'
   status.textContent=scanHint
@@ -133,27 +167,60 @@ export function setupCamera(){
   const w=Math.round(vw*r),h=Math.round(vh*r)
   const factor=Math.min(1,1280/Math.max(vw,vh))
   const fw=Math.round(vw*factor),fh=Math.round(vh*factor)
-  if(frame.width!==fw||frame.height!==fh){frame.width=fw;frame.height=fh;pose=null}
+  if(frame.width!==fw||frame.height!==fh){frame.width=fw;frame.height=fh;pose=[]}
   view.drawImage(lens,0,0,fw,fh)
   frame.hidden=false
-  const hit=detect(capture(frame,w,h),pose)
+  const now=performance.now(),discover=now-lastDiscovery>240
+  if(discover)lastDiscovery=now
+  pose=detect(capture(frame,w,h),pose,discover)
   const sw=stage.clientWidth,sh=stage.clientHeight,f=Math.max(sw/w,sh/h)
-  if(!hit||!inFrame(hit,sw/f,sh/f,w,h)){
-   // Never leave artwork floating on a frame where it was not verified.
-   act.hidden=true;pose=null
-   if(++miss>=3)display(-1)
+  const onScreen=hit=>inFrame(hit,sw/f,sh/f,w,h)
+  const card=pose.find(hit=>hit.id<2&&onScreen(hit))
+  const visible=expandMatches(pose,references).filter(onScreen)
+  function place(el,hit){
+   const [cx,cy,a,b,c,d]=hit.m
+   const px=sw/2+f*(cx-w/2-(a*hit.width+c*hit.height)/2)
+   const py=sh/2+f*(cy-h/2-(b*hit.width+d*hit.height)/2)
+   const scale=f/600
+   el.style.width=600*hit.width+'px';el.style.height=600*hit.height+'px'
+   el.style.transform='matrix('+[a*scale,b*scale,c*scale,d*scale,px,py].join(',')+')'
+  }
+  for(const [id,layer] of layers){
+   if(!visible.some(hit=>hit.id===id)){layer.remove();layers.delete(id)}
+  }
+  act.hidden=!card
+  if(!card&&!visible.length){
+   if(++miss>=3){display(-1);box.classList.remove('found');status.textContent=scanHint}
    return
   }
-  miss=0;pose=hit
-  if(hit.id<2)display(hit.id)
-  else display(pieces[hit.id-2].sheet,hit.id-2,hit,w,h)
-  act.hidden=false
-  const [cx,cy,a,b,c,d]=hit.m
-  const px=sw/2+f*(cx-w/2-(a*hit.width+c*hit.height)/2)
-  const py=sh/2+f*(cy-h/2-(b*hit.width+d*hit.height)/2)
-  const scale=f/600
-  act.style.width=600*hit.width+'px';act.style.height=600*hit.height+'px'
-  act.style.transform='matrix('+[a*scale,b*scale,c*scale,d*scale,px,py].join(',')+')'
+  miss=0
+  display(card?.id??-1)
+  if(card)place(act,card)
+  box.classList.add('found')
+  for(const hit of visible){
+   const id=hit.id,item=pieces[id]
+   if(!layers.has(id)){
+    const layer=document.createElement('button')
+    layer.className='diecut';layer.dataset.motion=item.motion
+    layer.setAttribute('aria-label','Play '+item.name)
+    const art=document.createElement('span'),fx=document.createElement('span')
+    art.className='cutArt';fx.className='cutFx'
+    const pixels=lift(item,hit,w,h)
+    pixels.style.animationDelay=-(id*.37%2.3)+'s'
+    art.append(pixels);layer.append(art,fx)
+    layer.onclick=()=>react(item.sheet,id,art,fx)
+    stage.append(layer);layers.set(id,layer)
+   }
+   place(layers.get(id),hit)
+  }
+  if(visible.length){
+   const label=visible.length===1?pieces[visible[0].id].name:visible.length+' stickers'
+   const message=label+' · Tap to play'
+   if(status.textContent!==message)status.textContent=message
+  }else if(card&&status.textContent.includes('Tap to play'))status.textContent=titles[card.id]
+ }
+ function clearLayers(){
+  layers.forEach(layer=>layer.remove());layers.clear()
  }
  function inFrame(hit,sw,sh,w,h){
   const [x,y,a,b,c,d]=hit.m
@@ -161,11 +228,11 @@ export function setupCamera(){
   const height=Math.abs(b)*hit.width+Math.abs(d)*hit.height
   // The camera is cropped to cover the screen. Allow a small amount of
   // bleed for the corners of individual stickers in landscape mode.
-  const edge=hit.id<2 ? .41:.358
+  const edge=hit.width!==1 ? .41:.358
   return Math.abs(x-w/2)+width*edge<sw/2&&Math.abs(y-h/2)+height*edge<sh/2
  }
  function stop(){
-  ++request;running=false;frame.hidden=true
+  clearLayers();++request;running=false;frame.hidden=true
   if(lens.cancelVideoFrameCallback)lens.cancelVideoFrameCallback(clock)
   else clearTimeout(clock)
   view.clearRect(0,0,frame.width,frame.height)
@@ -178,7 +245,7 @@ export function setupCamera(){
  async function begin(){
   stop();reset();panel.hidden=false;controls.hidden=true;start.disabled=true;start.textContent='Opening…'
   const id=request
-  panel.querySelector('p').textContent='Allow camera access and centre one sticker or postcard. Images stay on this device.'
+  panel.querySelector('p').textContent='Allow camera access and show stickers or a postcard. Images stay on this device.'
   try{
    if(!navigator.mediaDevices?.getUserMedia)throw Error('unsupported')
    const source=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:cam},width:{ideal:1280},height:{ideal:960}}})
@@ -196,8 +263,8 @@ export function setupCamera(){
    panel.querySelector('p').textContent=e.name==='NotAllowedError'?'Allow camera access in browser settings, or preview the collections below.':'Camera unavailable. Try Safari or Chrome on the live site, or preview the prints below.'
   }finally{start.disabled=false;start.textContent='Start camera'}
  }
- act.onclick=()=>{
-  const i=selected
+ act.onclick=()=>react(selected,-1,surface,$('#surprise'))
+ function react(i,piece,surface,fx){
   if(i<0)return
   if(piece<0){
    const el=clip(i)
@@ -220,7 +287,6 @@ export function setupCamera(){
    surface.animate(turn?[{transform:'none'},{transform:reaction}]:[{transform:'none'},{transform:reaction,offset:.4},{transform:'none'}],{duration:710,easing:'cubic-bezier(.2,.75,.3,1)'})
   }
   if(locked)surface.animate([{transform:'none'},{transform:transforms[i],offset:.33},{transform:'none'}],{duration:580,easing:'ease-in-out'})
-  const fx=$('#surprise')
   fx.replaceChildren()
   for(let j=0;j<7;j++){
    const a=document.createElement('span')
@@ -252,7 +318,7 @@ export function setupCamera(){
  function resizeView(){
   if(!box.open)return
   if(locked)manualSize()
-  else if(running){act.hidden=true;pose=null}
+  else if(running){clearLayers();act.hidden=true;pose=[]}
  }
  window.addEventListener('resize',resizeView)
  if(window.ResizeObserver){

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 350" preserveAspectRatio="none">
+ <defs>
+  <linearGradient id="page" x2=".18" y2="1">
+   <stop stop-color="#FCF1D0"/><stop offset="1" stop-color="#FCF1D0" stop-opacity=".62"/>
+  </linearGradient>
+  <g id="stack">
+   <path fill="url(#page)" d="M-12 153Q188 157 400 296H-12Z"/>
+   <path fill="#0D1C42" d="M-12 199Q170 182 400 296H-12Z"/>
+   <path fill="#FCF1D0" d="M-12 204Q166 187 400 296H-12Z"/>
+   <path fill="#22396F" d="M-12 252Q182 213 400 296H-12Z"/>
+  </g>
+ </defs>
+ <use href="#stack"/>
+ <use href="#stack" transform="translate(1200 0) scale(-1 1)"/>
+ <path fill="#FCF1D0" d="M0 259Q165 220 399 296H801Q1035 220 1200 259V350H0Z"/>
+ <path fill="none" stroke="#FCF1D0" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 10" d="M835 238C865 165 1006 205 976 145C953 99 896 193 1008 156L1042 141"/>
+ <g transform="translate(1043 135) rotate(-16)" fill="#FCF1D0" stroke="#010736" stroke-width="3" stroke-linejoin="round">
+  <path d="M0 0L108 -26L47 45L38 16Z"/>
+  <path d="M38 16L108 -26L55 9L47 45Z" fill="#22396F"/>
+  <path d="M55 9L108 -26L80 34Z"/>
+ </g>
+ <g stroke="#FCF1D0" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M221 141Q247 144 253 112Q248 147 282 151Q251 148 246 181Q248 150 221 141Z"/>
+  <path d="M185 107L202 120M207 91L214 111M175 131L192 135"/>
+ </g>
+</svg>

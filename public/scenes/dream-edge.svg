@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 350" preserveAspectRatio="none" fill="#FCF1D0">
+ <defs>
+  <path id="spark" d="M0 -18Q2 -3 13 0Q2 2 0 18Q-2 2 -13 0Q-2 -3 0 -18"/>
+ </defs>
+ <path d="M211 72A69 69 0 1 0 293 153A61 61 0 0 1 211 72Z"/>
+ <use href="#spark" x="284" y="102"/><use href="#spark" x="383" y="156"/><use href="#spark" x="96" y="123"/>
+ <use href="#spark" x="880" y="165"/><use href="#spark" x="1012" y="106"/><use href="#spark" x="1140" y="132"/>
+ <circle cx="328" cy="83" r="3"/><circle cx="69" cy="156" r="4"/><circle cx="917" cy="112" r="4"/><circle cx="1066" cy="161" r="4"/>
+ <path fill="#22396F" stroke="#FCF1D0" stroke-width="3" d="M-3 166Q73 148 104 211Q187 146 263 232Q352 183 412 270Q550 219 687 291Q837 220 893 244Q953 155 1050 225Q1112 143 1203 178V340H-3Z"/>
+ <path d="M0 197Q80 178 109 258C132 231 185 221 221 270C246 230 333 225 368 296Q424 262 479 296Q591 323 727 298Q764 261 812 281Q853 208 931 255Q1021 187 1083 249Q1115 173 1200 202V350H0Z"/>
+ <path d="M28 256Q61 244 79 277M312 278Q337 282 340 305M990 264Q1023 238 1051 271M1128 255Q1140 228 1170 232" fill="none" stroke="#22396F" stroke-width="4" stroke-linecap="round"/>
+</svg>
